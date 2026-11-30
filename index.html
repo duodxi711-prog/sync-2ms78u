@@ -663,6 +663,14 @@
   .workspace-grid>*{min-width:0}
   .workspace-resource,.workspace-library-panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius)}
   .workspace-resource{padding:16px 18px}
+  .personal-workspace{margin:0 0 20px}
+  .personal-workspace[hidden]{display:none}
+  .personal-workspace textarea{
+    display:block;width:100%;min-height:150px;margin:12px 0;padding:10px 12px;resize:vertical;
+    border:1px solid var(--line);border-radius:8px;background:var(--subtle-surface,#f8f9fb);color:var(--ink);font:inherit;line-height:1.6
+  }
+  .personal-workspace-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+  .personal-workspace .personal-workspace-actions [role="status"]{margin:0}
   .workspace-resource-head,.workspace-item-head,.workspace-dataset,.workspace-download{
     display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px
   }
@@ -1278,6 +1286,17 @@
       <button type="submit" class="access-submit" disabled><span class="t-zh">解锁</span><span class="t-en">Unlock</span></button>
     </form>
   </div>
+  <section class="personal-workspace workspace-resource business-view" id="personal-workspace" aria-labelledby="personal-workspace-title" hidden>
+    <h3 id="personal-workspace-title"><span class="t-zh">个人私有区</span><span class="t-en">Private Notes</span></h3>
+    <form id="personal-workspace-form" method="post" autocomplete="off">
+      <label for="personal-workspace-content"><span class="t-zh">笔记</span><span class="t-en">Notes</span></label>
+      <textarea id="personal-workspace-content" maxlength="50000" rows="6"></textarea>
+      <div class="personal-workspace-actions">
+        <button class="primary" type="submit"><span class="t-zh">保存</span><span class="t-en">Save</span></button>
+        <p id="personal-workspace-status" role="status"></p>
+      </div>
+    </form>
+  </section>
   <div class="workspace-grid" id="workspace-content" hidden>
     <section class="workspace-general" aria-labelledby="workspace-general-heading">
       <h3 class="sr-only" id="workspace-general-heading"><span class="t-zh">通用信息</span><span class="t-en">General Information</span></h3>
@@ -4965,6 +4984,100 @@ document.addEventListener("DOMContentLoaded",function(){
   window.addEventListener("adrelay:language",setAccountLinks);
   window.addEventListener("hashchange",setAccountLinks);
   let setBusinessAccount=()=>{};
+  let setPersonalWorkspaceAccount=()=>{};
+  function createPersonalWorkspace(client){
+    const card=document.getElementById("personal-workspace");
+    const form=document.getElementById("personal-workspace-form");
+    const content=document.getElementById("personal-workspace-content");
+    const save=form.querySelector("button[type=submit]");
+    const status=document.getElementById("personal-workspace-status");
+    const messages={
+      saving:["正在保存…","Saving…"],
+      saved:["已保存。","Saved."],
+      conflict:["内容已在其他标签页更新。请先复制当前改动，再刷新核对。","These notes changed in another tab. Copy your edits before refreshing."],
+      error:["保存失败，当前输入已保留。请重试。","Save failed. Your edits are still here. Try again."]
+    };
+    let userId=null, revision=null, request=0, loading=false, message="";
+    function setStatus(key){
+      message=key;
+      status.textContent=messages[key]?.[root.dataset.lang==="en"?1:0]||"";
+      status.toggleAttribute("data-error",key==="error"||key==="conflict");
+    }
+    async function load(){
+      if(!userId||loading||revision!==null) return;
+      loading=true;
+      const current=request;
+      try{
+        const {data,error}=await client.from("adrelay_personal_workspace")
+          .select("content,revision").eq("user_id",userId).maybeSingle();
+        if(current!==request||error||!data) return;
+        content.value=data.content;
+        revision=data.revision;
+        card.hidden=false;
+      }catch(error){
+        // Keep the editor hidden if the account's saved row cannot be read.
+      }finally{
+        if(current===request) loading=false;
+      }
+    }
+    form.addEventListener("submit",async function(event){
+      event.preventDefault();
+      if(!userId||revision===null||save.disabled) return;
+      const current=request;
+      save.disabled=true;
+      content.readOnly=true;
+      setStatus("saving");
+      try{
+        const {data,error}=await client.from("adrelay_personal_workspace")
+          .update({content:content.value,revision:revision+1})
+          .eq("user_id",userId).eq("revision",revision)
+          .select("revision").maybeSingle();
+        if(current!==request) return;
+        if(error) throw error;
+        if(!data){
+          setStatus("conflict");
+          return;
+        }
+        revision=data.revision;
+        setStatus("saved");
+      }catch(error){
+        if(current===request) setStatus("error");
+      }finally{
+        if(current===request){
+          save.disabled=false;
+          content.readOnly=false;
+        }
+      }
+    });
+    content.addEventListener("input",()=>setStatus(""));
+    window.addEventListener("adrelay:language",()=>setStatus(message));
+    window.addEventListener("adrelay:route",event=>{
+      if(event.detail==="workspace") load();
+    });
+    window.addEventListener("pagehide",()=>{
+      if(revision===null&&!loading) return;
+      card.hidden=true;
+      content.value="";
+      request++;
+    });
+    window.addEventListener("pageshow",event=>{
+      if(event.persisted&&userId&&(revision!==null||loading)) location.reload();
+    });
+    return function setPersonalWorkspaceAccount(profile){
+      const next=profile?.role==="employee"?profile.user_id:null;
+      if(next===userId) return;
+      userId=next;
+      revision=null;
+      request++;
+      loading=false;
+      card.hidden=true;
+      content.value="";
+      content.readOnly=false;
+      save.disabled=false;
+      setStatus("");
+      if(location.hash==="#workspace") load();
+    };
+  }
   let taskClient=null;
   let verifiedUser=null;
   let requested=0;
@@ -4975,6 +5088,7 @@ document.addEventListener("DOMContentLoaded",function(){
     if(allowed) root.dataset.accountRole=profile.role;
     else delete root.dataset.accountRole;
     setBusinessAccount(profile);
+    setPersonalWorkspaceAccount(profile);
     window.dispatchEvent(new CustomEvent("adrelay:task-account",{detail:{profile,client:taskClient}}));
     const wasLocked=root.hasAttribute("data-site-locked");
     checking.hidden=state!=="checking";
@@ -4998,6 +5112,7 @@ document.addEventListener("DOMContentLoaded",function(){
     }
     const client=window.supabase.createClient("https://sovltgzuzgsijebbtyms.supabase.co","sb_publishable_3pcN0anu9HAIL2DD0gIQSQ_N3-JOgpZ");
     taskClient=client;
+    setPersonalWorkspaceAccount=createPersonalWorkspace(client);
     if(window.createAdRelayBusinessPanels&&window.createAdRelayDailyReports){
       setBusinessAccount=window.createAdRelayBusinessPanels(client);
     }
