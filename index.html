@@ -5056,13 +5056,13 @@ document.addEventListener("DOMContentLoaded",function(){
     const messages={
       loading:["正在加载投放记录…","Loading campaigns…"], empty:["还没有投放记录。","No campaigns yet."],
       loadError:["投放记录加载失败，请切换页面后重试。","Could not load campaigns. Reopen Workspace to retry."],
-      saved:["投放记录已保存。","Campaign saved."], copyDomain:["已复制投放域名。","Destination domain copied."],
+      saved:["投放记录已保存。","Campaign saved."],
       copyLink:["已复制投放链接。","Destination URL copied."], copyError:["自动复制失败，可以手动选中复制。","Automatic copy failed. Select the text to copy it."],
       invalid:["请填写编号、名称，以及完整的 HTTP 或 HTTPS 链接。","Enter an ID, name, and valid HTTP or HTTPS URLs."],
       duplicate:["这条 RedTrack 编号已经存在。","This RedTrack ID already exists."],
       conflict:["记录已在其他标签页更新，请重新打开这条记录。","This campaign changed in another tab. Reopen it to edit the latest version."],
       saveError:["保存失败，当前输入已保留。请重试。","Save failed. Your edits are still here. Try again."],
-      domain:["复制域名","Copy domain"], link:["复制链接","Copy URL"], edit:["编辑","Edit"]
+      link:["复制链接","Copy URL"], edit:["编辑","Edit"]
     };
     let owner=null, generation=0, editing=null, records=[], loading=false, loaded=false;
     function t(key){return messages[key]?.[root.dataset.lang==="en"?1:0]||"";}
@@ -5132,8 +5132,7 @@ document.addEventListener("DOMContentLoaded",function(){
         const actions=row.insertCell();
         const group=document.createElement("div");
         group.className="personal-campaign-actions";
-        group.append(button("domain",()=>copy(domain,"copyDomain")),
-          button("link",()=>copy(record.destination_url,"copyLink")),button("edit",()=>open(record)));
+        group.append(button("link",()=>copy(record.destination_url,"copyLink")),button("edit",()=>open(record)));
         actions.append(group);
       });
     }
