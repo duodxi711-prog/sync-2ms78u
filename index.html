@@ -665,6 +665,25 @@
   .workspace-resource{padding:16px 18px}
   .personal-workspace{margin:0 0 20px}
   .personal-workspace[hidden]{display:none}
+  .personal-campaigns{margin:12px 0 20px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+  .personal-campaigns .workspace-resource-head{gap:8px}
+  .personal-campaign-scroll{overflow-x:auto}
+  .personal-campaign-scroll table{min-width:740px;table-layout:fixed}
+  .personal-campaign-scroll :is(td,th){font-size:13px;overflow-wrap:anywhere;vertical-align:top}
+  .personal-campaign-scroll th:first-child{width:18%}
+  .personal-campaign-scroll th:last-child{width:23%}
+  .personal-campaign-scroll th small{display:block;margin-bottom:3px}
+  .personal-campaign-scroll td .mono{font-size:12px}
+  .personal-campaign-actions{display:flex;gap:5px;flex-wrap:wrap}
+  .personal-campaign-actions button{font-size:12px;min-height:34px}
+  .personal-campaign-dialog{
+    width:min(560px,calc(100% - 28px));max-height:calc(100dvh - 28px);padding:20px;
+    border:1px solid var(--line);border-radius:var(--radius);background:var(--card);color:var(--ink)
+  }
+  .personal-campaign-dialog::backdrop{background:#151c2a80}
+  .personal-campaign-fields{display:grid;gap:10px;border:0;padding:0;margin:14px 0;min-width:0}
+  .personal-campaign-fields label{display:grid;gap:4px;font-size:14px;font-weight:600}
+  .personal-campaign-dialog .personal-workspace-actions{margin-top:12px}
   .personal-workspace textarea{
     display:block;width:100%;min-height:150px;margin:12px 0;padding:10px 12px;resize:vertical;
     border:1px solid var(--line);border-radius:8px;background:var(--subtle-surface,#f8f9fb);color:var(--ink);font:inherit;line-height:1.6
@@ -1288,6 +1307,43 @@
   </div>
   <section class="personal-workspace workspace-resource business-view" id="personal-workspace" aria-labelledby="personal-workspace-title" hidden>
     <h3 id="personal-workspace-title"><span class="t-zh">个人私有区</span><span class="t-en">Private Notes</span></h3>
+    <section class="personal-campaigns" id="personal-campaigns" aria-labelledby="personal-campaign-heading">
+      <div class="workspace-resource-head">
+        <h4 id="personal-campaign-heading"><span class="t-zh">投放记录</span><span class="t-en">Campaign records</span></h4>
+        <button type="button" id="personal-campaign-add" disabled><span class="t-zh">新增记录</span><span class="t-en">Add campaign</span></button>
+      </div>
+      <div class="tbl-wrap personal-campaign-scroll" role="region" aria-labelledby="personal-campaign-heading" tabindex="0">
+        <table>
+          <thead><tr>
+            <th scope="col">Campaign</th>
+            <th scope="col"><span class="t-zh">RedTrack 链接</span><span class="t-en">RedTrack URL</span></th>
+            <th scope="col"><span class="t-zh">安全页</span><span class="t-en">Safe page</span></th>
+            <th scope="col"><span class="t-zh">投放链接</span><span class="t-en">Destination URL</span></th>
+            <th scope="col"><span class="t-zh">操作</span><span class="t-en">Actions</span></th>
+          </tr></thead>
+          <tbody id="personal-campaign-rows"></tbody>
+        </table>
+      </div>
+      <p id="personal-campaign-status" role="status"></p>
+      <dialog id="personal-campaign-dialog" class="personal-campaign-dialog" aria-labelledby="personal-campaign-form-title">
+        <h4 id="personal-campaign-form-title"><span class="t-zh">Campaign 投放记录</span><span class="t-en">Campaign record</span></h4>
+        <form method="post" id="personal-campaign-form" autocomplete="off">
+          <fieldset class="personal-campaign-fields">
+            <label><span class="t-zh">RedTrack 编号</span><span class="t-en">RedTrack ID</span><input name="redtrack_id" type="text" inputmode="numeric" pattern="[0-9]{1,16}" maxlength="16" required spellcheck="false" autocomplete="off"></label>
+            <label><span class="t-zh">Campaign 名称</span><span class="t-en">Campaign name</span><input name="name" type="text" maxlength="160" required spellcheck="false" autocomplete="off"></label>
+            <label><span class="t-zh">RedTrack 链接</span><span class="t-en">RedTrack URL</span><input name="redtrack_url" type="url" maxlength="2048" required spellcheck="false" autocomplete="off"></label>
+            <label><span class="t-zh">安全页域名或路径</span><span class="t-en">Safe-page domain or path</span><input name="safe_domain" type="text" maxlength="512" spellcheck="false" autocomplete="off"></label>
+            <label><span class="t-zh">安全页标题</span><span class="t-en">Safe-page title</span><input name="safe_title" type="text" maxlength="512" spellcheck="false" autocomplete="off"></label>
+            <label><span class="t-zh">投放链接</span><span class="t-en">Destination URL</span><input name="destination_url" type="url" maxlength="2048" required spellcheck="false" autocomplete="off"></label>
+          </fieldset>
+          <p id="personal-campaign-form-status" role="status"></p>
+          <div class="personal-workspace-actions">
+            <button type="submit" class="primary"><span class="t-zh">保存记录</span><span class="t-en">Save record</span></button>
+            <button type="button" id="personal-campaign-cancel"><span class="t-zh">取消</span><span class="t-en">Cancel</span></button>
+          </div>
+        </form>
+      </dialog>
+    </section>
     <form id="personal-workspace-form" method="post" autocomplete="off">
       <label for="personal-workspace-content"><span class="t-zh">笔记</span><span class="t-en">Notes</span></label>
       <textarea id="personal-workspace-content" maxlength="50000" rows="6"></textarea>
@@ -4985,7 +5041,198 @@ document.addEventListener("DOMContentLoaded",function(){
   window.addEventListener("hashchange",setAccountLinks);
   let setBusinessAccount=()=>{};
   let setPersonalWorkspaceAccount=()=>{};
+  function createPersonalCampaigns(client){
+    const body=document.getElementById("personal-campaign-rows");
+    const add=document.getElementById("personal-campaign-add");
+    const dialog=document.getElementById("personal-campaign-dialog");
+    const form=document.getElementById("personal-campaign-form");
+    const save=form.querySelector("button[type=submit]");
+    const inputs=form.querySelector("fieldset");
+    const cancel=document.getElementById("personal-campaign-cancel");
+    const status=document.getElementById("personal-campaign-status");
+    const formStatus=document.getElementById("personal-campaign-form-status");
+    const fields=["redtrack_id","name","redtrack_url","safe_domain","safe_title","destination_url"];
+    const columns=["id","revision",...fields].join(",");
+    const messages={
+      loading:["正在加载投放记录…","Loading campaigns…"], empty:["还没有投放记录。","No campaigns yet."],
+      loadError:["投放记录加载失败，请切换页面后重试。","Could not load campaigns. Reopen Workspace to retry."],
+      saved:["投放记录已保存。","Campaign saved."], copyDomain:["已复制投放域名。","Destination domain copied."],
+      copyLink:["已复制投放链接。","Destination URL copied."], copyError:["自动复制失败，可以手动选中复制。","Automatic copy failed. Select the text to copy it."],
+      invalid:["请填写编号、名称，以及完整的 HTTP 或 HTTPS 链接。","Enter an ID, name, and valid HTTP or HTTPS URLs."],
+      duplicate:["这条 RedTrack 编号已经存在。","This RedTrack ID already exists."],
+      conflict:["记录已在其他标签页更新，请重新打开这条记录。","This campaign changed in another tab. Reopen it to edit the latest version."],
+      saveError:["保存失败，当前输入已保留。请重试。","Save failed. Your edits are still here. Try again."],
+      domain:["复制域名","Copy domain"], link:["复制链接","Copy URL"], edit:["编辑","Edit"]
+    };
+    let owner=null, generation=0, editing=null, records=[], loading=false, loaded=false;
+    function t(key){return messages[key]?.[root.dataset.lang==="en"?1:0]||"";}
+    function message(element,key,error=false){
+      element.dataset.message=key;
+      element.textContent=t(key);
+      element.toggleAttribute("data-error",error);
+    }
+    function hostname(value){
+      try{
+        const url=new URL(value);
+        return ["http:","https:"].includes(url.protocol)&&!url.username&&!url.password?url.hostname:"";
+      }catch(error){return "";}
+    }
+    function button(key,action){
+      const el=document.createElement("button");
+      el.type="button";
+      el.textContent=t(key);
+      el.onclick=action;
+      return el;
+    }
+    async function copy(value,key){
+      const current=generation;
+      try{
+        await navigator.clipboard.writeText(value);
+        if(current===generation) message(status,key);
+      }catch(error){
+        if(current===generation) message(status,"copyError",true);
+      }
+    }
+    function open(row=null){
+      if(!owner) return;
+      editing=row;
+      form.reset();
+      for(const field of fields) form.elements[field].value=row?.[field]||"";
+      message(formStatus,"");
+      dialog.showModal();
+    }
+    function render(){
+      body.replaceChildren();
+      records.slice().sort((a,b)=>b.redtrack_id.localeCompare(a.redtrack_id,undefined,{numeric:true})).forEach(record=>{
+        const row=body.insertRow();
+        const label=document.createElement("th");
+        label.scope="row";
+        const id=document.createElement("small");
+        id.textContent="#"+record.redtrack_id;
+        label.append(id,record.name);
+        row.append(label);
+        const redtrack=row.insertCell();
+        redtrack.className="mono";
+        redtrack.textContent=record.redtrack_url;
+        const safety=row.insertCell();
+        safety.textContent=record.safe_domain||record.safe_title||"—";
+        if(record.safe_domain&&record.safe_title){
+          const title=document.createElement("div");
+          title.textContent=record.safe_title;
+          safety.append(title);
+        }
+        const destination=row.insertCell();
+        const url=document.createElement("div");
+        url.className="mono";
+        url.textContent=record.destination_url;
+        const domain=hostname(record.destination_url);
+        const domainText=document.createElement("small");
+        domainText.textContent=domain;
+        destination.append(url,domainText);
+        const actions=row.insertCell();
+        const group=document.createElement("div");
+        group.className="personal-campaign-actions";
+        group.append(button("domain",()=>copy(domain,"copyDomain")),
+          button("link",()=>copy(record.destination_url,"copyLink")),button("edit",()=>open(record)));
+        actions.append(group);
+      });
+    }
+    async function load(){
+      if(!owner||loading||loaded) return;
+      loading=true;
+      const current=generation;
+      message(status,"loading");
+      try{
+        const {data,error}=await client.from("adrelay_personal_campaigns").select(columns).eq("user_id",owner);
+        if(current!==generation) return;
+        if(error) throw error;
+        records=data;
+        loaded=true;
+        add.disabled=false;
+        render();
+        message(status,records.length?"":"empty");
+      }catch(error){
+        if(current===generation) message(status,"loadError",true);
+      }finally{
+        if(current===generation) loading=false;
+      }
+    }
+    form.addEventListener("submit",async event=>{
+      event.preventDefault();
+      if(!owner||save.disabled) return;
+      const values=Object.fromEntries(fields.map(field=>[field,form.elements[field].value.trim()]));
+      if(!values.name||!/^[0-9]{1,16}$/.test(values.redtrack_id)||!hostname(values.redtrack_url)||!hostname(values.destination_url)){
+        message(formStatus,"invalid",true);
+        return;
+      }
+      const current=generation, record=editing;
+      save.disabled=true;
+      inputs.disabled=true;
+      cancel.disabled=true;
+      message(formStatus,"");
+      try{
+        const table=client.from("adrelay_personal_campaigns");
+        const write=record
+          ? table.update({...values,revision:record.revision+1}).eq("id",record.id).eq("revision",record.revision)
+          : table.insert(values);
+        const {data,error}=await write.select(columns).maybeSingle();
+        if(current!==generation) return;
+        if(error){
+          message(formStatus,error.code==="23505"?"duplicate":"saveError",true);
+          return;
+        }
+        if(!data){
+          message(formStatus,"conflict",true);
+          loaded=false;
+          load();
+          return;
+        }
+        records=records.filter(item=>item.id!==data.id).concat(data);
+        render();
+        dialog.close();
+        form.reset();
+        message(status,"saved");
+      }catch(error){
+        if(current===generation) message(formStatus,"saveError",true);
+      }finally{
+        if(current===generation){
+          save.disabled=false;
+          inputs.disabled=false;
+          cancel.disabled=false;
+        }
+      }
+    });
+    dialog.addEventListener("cancel",event=>{if(save.disabled) event.preventDefault();});
+    cancel.onclick=()=>dialog.close();
+    add.onclick=()=>open();
+    window.addEventListener("adrelay:route",event=>{if(event.detail==="workspace") load();});
+    window.addEventListener("adrelay:language",()=>{
+      render();
+      status.textContent=t(status.dataset.message);
+      formStatus.textContent=t(formStatus.dataset.message);
+    });
+    return function setCampaignOwner(next){
+      if(owner===next) return;
+      owner=next;
+      generation++;
+      editing=null;
+      records=[];
+      loaded=false;
+      loading=false;
+      dialog.close();
+      form.reset();
+      add.disabled=true;
+      save.disabled=false;
+      cancel.disabled=false;
+      inputs.disabled=false;
+      message(status,"");
+      message(formStatus,"");
+      render();
+      if(owner) load();
+    };
+  }
   function createPersonalWorkspace(client){
+    const setCampaignOwner=createPersonalCampaigns(client);
     const card=document.getElementById("personal-workspace");
     const form=document.getElementById("personal-workspace-form");
     const content=document.getElementById("personal-workspace-content");
@@ -5014,6 +5261,7 @@ document.addEventListener("DOMContentLoaded",function(){
         content.value=data.content;
         revision=data.revision;
         card.hidden=false;
+        setCampaignOwner(userId);
       }catch(error){
         // Keep the editor hidden if the account's saved row cannot be read.
       }finally{
@@ -5056,6 +5304,7 @@ document.addEventListener("DOMContentLoaded",function(){
     });
     window.addEventListener("pagehide",()=>{
       if(revision===null&&!loading) return;
+      setCampaignOwner(null);
       card.hidden=true;
       content.value="";
       request++;
@@ -5066,6 +5315,7 @@ document.addEventListener("DOMContentLoaded",function(){
     return function setPersonalWorkspaceAccount(profile){
       const next=profile?.role==="employee"?profile.user_id:null;
       if(next===userId) return;
+      setCampaignOwner(null);
       userId=next;
       revision=null;
       request++;
