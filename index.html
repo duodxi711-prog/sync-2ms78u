@@ -41,16 +41,16 @@
   .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   nav.tabs{position:relative;display:flex;margin-top:10px;overflow-x:auto;scrollbar-width:none}
   nav.tabs::-webkit-scrollbar{display:none}
-  nav.tabs a{
+  nav.tabs :is(a,.workspace-nav-trigger){
     display:flex;flex:1 0 120px;align-items:center;justify-content:center;gap:7px;
     text-decoration:none;padding:9px 6px 11px;font-size:14px;color:var(--ink2);
     border-bottom:2.5px solid transparent;white-space:nowrap;transition:color .15s,border-color .15s;
   }
-  nav.tabs a:hover{color:var(--ink)}
+  nav.tabs :is(a,.workspace-nav-trigger):hover{color:var(--ink)}
   nav.tabs a .num{font-size:11px;font-weight:600;line-height:1.25;padding:1px 6px;border-radius:5px;background:var(--line2);color:var(--muted)}
   .nav-icon{position:relative;flex:0 0 15px;height:15px}
   .nav-icon::before,.nav-icon::after{position:absolute;content:""}
-  nav.tabs a.active .nav-icon{color:var(--accent)}
+  nav.tabs :is(a,.workspace-nav-trigger).active .nav-icon{color:var(--accent)}
   .nav-icon-running::before{inset:0;border:1.5px solid currentColor;border-radius:50%}
   .nav-icon-running::after{top:4.5px;left:6px;border-block:3px solid transparent;border-left:4.5px solid currentColor}
   .active .nav-icon-running::before,.active .nav-icon-tasks::before{background:currentColor}
@@ -77,7 +77,7 @@
   }
   .active .nav-icon-offers::after{inset:3px 3px auto auto;width:3px;height:3px;border-radius:50%;clip-path:none;background:var(--card)}
   @media (forced-colors:active){.nav-icon{display:none}}
-  nav.tabs a.active{color:var(--ink);font-weight:600;border-color:var(--tab-c,var(--accent))}
+  nav.tabs :is(a,.workspace-nav-trigger).active{color:var(--ink);font-weight:600;border-color:var(--tab-c,var(--accent))}
   nav.tabs a[data-c="m01"]{--tab-c:var(--m01)} nav.tabs a[data-c="m02"]{--tab-c:var(--m02)} nav.tabs a[data-c="m03"]{--tab-c:var(--m03)}
   nav.tabs a.active .num{background:var(--tab-c,var(--accent));color:#fff}
 
@@ -554,7 +554,7 @@
   html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   @media (pointer:coarse){
     .cpy{min-width:34px;min-height:30px;justify-content:center}
-    nav.tabs a{padding-top:10px;padding-bottom:12px}
+    nav.tabs :is(a,.workspace-nav-trigger){padding-top:10px;padding-bottom:12px}
   }
   @media (max-width:640px){
     body{font-size:14.5px}
@@ -562,7 +562,7 @@
     .title-row{flex-wrap:nowrap;gap:8px}
     .title-row h1{font-size:17px;gap:8px}
     nav.tabs{margin-top:6px}
-    nav.tabs a{flex-basis:116px;gap:6px;padding:8px 6px 10px;font-size:13.5px}
+    nav.tabs :is(a,.workspace-nav-trigger){flex-basis:116px;gap:6px;padding:8px 6px 10px;font-size:13.5px}
     main{padding:16px 12px 40px}
     h2{font-size:19px}
     h3{font-size:15px;margin:26px 0 10px}
@@ -652,30 +652,54 @@
   }
   @media (max-width:640px){.brand-home{width:120px}}
   .nav-group-label{display:none}
-  nav.tabs a:focus-visible,.brand-home:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  nav.tabs :is(a,.workspace-nav-trigger):focus-visible,.brand-home:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
   .nav-icon-workspace{display:grid;grid-template-columns:repeat(2,1fr);gap:2px;padding:1px}
   .nav-icon-workspace span{border:1px solid currentColor;border-radius:1px}
   .active .nav-icon-workspace span{background:currentColor}
   @media (forced-colors:active){.nav-icon-workspace{display:none}}
 
+  nav.tabs .workspace-nav-trigger{
+    background:transparent;border-top:0;border-inline:0;font-family:inherit;line-height:inherit;cursor:pointer;
+  }
+  .workspace-nav-chevron{
+    flex:0 0 6px;width:6px;height:6px;margin:-3px 2px 0 1px;
+    border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);
+  }
+  .workspace-nav-trigger[aria-expanded="true"] .workspace-nav-chevron{transform:rotate(225deg);margin-top:3px}
+  nav.tabs .workspace-nav-trigger[aria-expanded="true"]{background:var(--accent-bg);color:var(--accent)}
+  .workspace-flyout{
+    position:fixed;z-index:115;display:grid;gap:3px;width:min(218px,calc(100vw - 20px));padding:6px;
+    background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 26px #151c2a26;
+  }
+  .workspace-flyout[hidden],.workspace-flyout [hidden],html[data-site-locked] .workspace-flyout{display:none!important}
+  .workspace-flyout a{
+    display:block;padding:9px 11px;border-radius:6px;color:var(--ink);font-size:14px;line-height:1.45;text-decoration:none;
+  }
+  .workspace-flyout a:hover{background:var(--subtle-surface,#f8f9fb)}
+  .workspace-flyout a[aria-current="page"]{color:var(--accent);background:var(--accent-bg);font-weight:600}
+  .workspace-flyout a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  @media (min-width:960px){
+    nav.tabs .workspace-nav-trigger{border:1px solid transparent}
+    .workspace-nav-chevron{transform:rotate(-45deg);margin:0 2px 0 auto}
+    .workspace-nav-trigger[aria-expanded="true"] .workspace-nav-chevron{transform:rotate(135deg);margin-top:0}
+  }
+
   .workspace-title{margin:0 0 20px;font-size:clamp(24px,3vw,32px);line-height:1.25}
-  .workspace-shell{display:grid;gap:16px;align-items:start}
   .workspace-shell [hidden]{display:none!important}
   .workspace-panel{min-width:0}
-  .workspace-nav,.workspace-subnav{
+  .workspace-subnav{
     display:flex;gap:4px;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius)
   }
-  .workspace-nav button,.workspace-subnav button{
+  .workspace-subnav button{
     min-height:42px;padding:8px 12px;border:1px solid transparent;border-radius:7px;
     background:transparent;color:var(--ink2);font-size:14px;font-weight:600;line-height:1.3;cursor:pointer
   }
-  .workspace-nav button{flex:1;text-align:center}
   .workspace-subnav{width:fit-content;max-width:100%;flex-wrap:wrap;margin-bottom:14px}
-  .workspace-nav button:hover,.workspace-subnav button:hover{background:var(--subtle-surface,#f8f9fb)}
-  .workspace-nav button[aria-selected="true"],.workspace-subnav button[aria-selected="true"]{
+  .workspace-subnav button:hover{background:var(--subtle-surface,#f8f9fb)}
+  .workspace-subnav button[aria-selected="true"]{
     color:var(--accent);background:var(--accent-bg);border-color:var(--warm-border,#efc8c1)
   }
-  .workspace-nav button:focus-visible,.workspace-subnav button:focus-visible,.workspace-snippet summary:focus-visible,
+  .workspace-subnav button:focus-visible,.workspace-snippet summary:focus-visible,
   .workspace-snippet pre:focus-visible,.workspace-site-link:focus-visible{
     outline:2px solid var(--accent);outline-offset:2px
   }
@@ -691,11 +715,6 @@
   .workspace-snippet pre code{border:0;border-radius:0;white-space:pre;overflow-wrap:normal}
   @media (min-width:641px){
     .workspace-general,.workspace-lander-quick{grid-template-columns:repeat(2,minmax(0,1fr))}
-  }
-  @media (min-width:960px){
-    .workspace-shell{grid-template-columns:180px minmax(0,1fr);gap:20px}
-    .workspace-nav{flex-direction:column;position:sticky;top:24px}
-    .workspace-nav button{text-align:start}
   }
   .workspace-resource,.workspace-library-panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius)}
   .workspace-resource{padding:16px 18px}
@@ -823,12 +842,12 @@
     }
     .nav-group-label{display:block;margin:0 11px 4px;color:var(--ink2,#586275);font-size:11.5px;font-weight:650}
     .nav-group-label.methods{margin:12px 0 4px;padding:12px 11px 0;border-top:1px solid var(--line)}
-    nav.tabs a{
+    nav.tabs :is(a,.workspace-nav-trigger){
       flex:0 0 auto;justify-content:flex-start;gap:10px;min-height:41px;
       padding:8px 11px;border:1px solid transparent;border-radius:8px;
     }
-    nav.tabs a:hover{background:var(--hover-surface,#f4f5f7)}
-    nav.tabs a.active{background:var(--tab-bg,var(--accent-bg));color:var(--tab-c,var(--accent));border-color:transparent}
+    nav.tabs :is(a,.workspace-nav-trigger):hover{background:var(--hover-surface,#f4f5f7)}
+    nav.tabs :is(a,.workspace-nav-trigger).active{background:var(--tab-bg,var(--accent-bg));color:var(--tab-c,var(--accent));border-color:transparent}
     nav.tabs a[data-c="m01"]{--tab-bg:var(--m01-bg)}
     nav.tabs a[data-c="m02"]{--tab-bg:var(--m02-bg)}
     nav.tabs a[data-c="m03"]{--tab-bg:var(--m03-bg)}
@@ -836,7 +855,7 @@
     .ocard,details.rdetail{scroll-margin-top:24px}
   }
   @media screen and (min-width:960px) and (forced-colors:active){
-    nav.tabs a.active{border-color:Highlight}
+    nav.tabs :is(a,.workspace-nav-trigger).active{border-color:Highlight}
   }
 </style>
 
@@ -1177,7 +1196,7 @@
     <nav class="tabs" id="tabs" aria-label="AdRelay">
       <span class="nav-group-label" aria-hidden="true"><span class="t-zh">工作区</span><span class="t-en">Navigation</span></span>
       <a href="#running" data-view="running"><span class="nav-icon nav-icon-running" aria-hidden="true"></span><span class="t-zh">Running 安排</span><span class="t-en">Running</span></a>
-      <a href="#workspace" data-view="workspace"><span class="nav-icon nav-icon-workspace" aria-hidden="true"><span></span><span></span><span></span><span></span></span><span class="t-zh">工作台</span><span class="t-en">Workspace</span></a>
+      <button type="button" class="workspace-nav-trigger" id="workspace-nav-trigger" data-view="workspace" aria-expanded="false" aria-controls="workspace-flyout"><span class="nav-icon nav-icon-workspace" aria-hidden="true"><span></span><span></span><span></span><span></span></span><span class="t-zh">工作台</span><span class="t-en">Workspace</span><span class="workspace-nav-chevron" aria-hidden="true"></span></button>
       <a href="#results" data-view="results"><span class="nav-icon nav-icon-results" aria-hidden="true"><span></span><span></span><span></span></span><span class="t-zh">测试结果</span><span class="t-en">Test Results</span></a>
       <a href="#daily" data-view="daily" id="daily-nav-link"><span class="nav-icon nav-icon-tasks" aria-hidden="true"></span><span class="t-zh">每日填报</span><span class="t-en">Daily Reporting</span></a>
       <a href="#tasks" data-view="tasks"><svg class="nav-icon nav-icon-task-list" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="task-list-frame" d="M4 3h1.5l.65-1.5h3.7l.65 1.5H12a1.5 1.5 0 0 1 1.5 1.5V13a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 13V4.5A1.5 1.5 0 0 1 4 3Z"/><path class="task-list-rows" d="M5.25 6.5h.15m2 0h3.35m-5.5 2.5h.15m2 0h3.35m-5.5 2.5h.15m2 0h3.35"/></svg><span class="t-zh">我的任务</span><span class="t-en">My Tasks</span></a>
@@ -1194,6 +1213,11 @@
     </button>
   </div>
 </header>
+
+<nav class="workspace-flyout" id="workspace-flyout" aria-labelledby="workspace-nav-trigger" hidden>
+  <a href="#workspace" id="workspace-ads-link"><span class="t-zh">投放广告</span><span class="t-en">Ad Launch</span></a>
+  <a href="#workspace-lander" id="workspace-lander-link" hidden>VSL / Lander <span class="t-zh">配置</span><span class="t-en">Setup</span></a>
+</nav>
 
 <dialog class="site-settings" id="site-settings" aria-labelledby="settings-heading">
   <div class="settings-heading">
@@ -1319,7 +1343,10 @@
 </section>
 
 <section class="view" data-view="workspace" aria-labelledby="workspace-heading">
-  <h2 class="workspace-title" id="workspace-heading" tabindex="-1"><span class="t-zh">工作台</span><span class="t-en">Workspace</span></h2>
+  <h2 class="workspace-title" id="workspace-heading" tabindex="-1">
+    <span id="workspace-ads-heading"><span class="t-zh">投放广告</span><span class="t-en">Ad Launch</span></span>
+    <span id="workspace-lander-heading" hidden>VSL / Lander <span class="t-zh">配置</span><span class="t-en">Setup</span></span>
+  </h2>
   <div class="site-access-card" id="workspace-access">
     <h3><span class="t-zh">解锁工作台</span><span class="t-en">Unlock Workspace</span></h3>
     <form id="workspace-access-form" method="post">
@@ -1331,11 +1358,7 @@
     </form>
   </div>
   <div class="workspace-shell" id="workspace-content" hidden>
-    <div class="workspace-nav" id="workspace-mode-tabs" role="tablist" aria-label="工作台功能 / Workspace sections">
-      <button type="button" id="workspace-ads-tab" role="tab" aria-selected="true" aria-controls="workspace-ads-panel"><span class="t-zh">投放广告</span><span class="t-en">Ad Launch</span></button>
-      <button type="button" id="workspace-lander-tab" role="tab" aria-selected="false" aria-controls="workspace-lander-panel" tabindex="-1" hidden>VSL / Lander <span class="t-zh">配置</span><span class="t-en">Setup</span></button>
-    </div>
-    <section class="workspace-panel" id="workspace-ads-panel" role="tabpanel" aria-labelledby="workspace-ads-tab">
+    <section class="workspace-panel" id="workspace-ads-panel" aria-labelledby="workspace-heading">
       <div class="workspace-subnav" id="workspace-ad-tabs" role="tablist" aria-label="投放广告资源 / Ad launch resources">
         <button type="button" id="workspace-parameters-tab" role="tab" aria-selected="true" aria-controls="workspace-parameters-panel"><span class="t-zh">投放参数</span><span class="t-en">Tracking Parameters</span></button>
         <button type="button" id="workspace-campaign-tab" role="tab" aria-selected="false" aria-controls="personal-workspace" tabindex="-1" hidden><span class="t-zh">投放链接</span><span class="t-en">Campaign Links</span></button>
@@ -1537,7 +1560,7 @@ Tap below to watch the full breakdown. 👇</p>
       </div>
     </section>
     </section>
-    <section class="workspace-panel workspace-lander" id="workspace-lander-panel" role="tabpanel" aria-labelledby="workspace-lander-tab" tabindex="0" hidden>
+    <section class="workspace-panel workspace-lander" id="workspace-lander-panel" aria-labelledby="workspace-heading" hidden>
       <div class="workspace-lander-quick">
         <article class="workspace-resource">
           <div class="workspace-resource-head">
@@ -4318,8 +4341,77 @@ Tap below to watch the full breakdown. 👇</p>
   }
   var workspaceGate=document.getElementById("workspace-access");
   var workspaceInput=document.getElementById("workspace-access-input");
+  const workspaceTrigger=document.getElementById("workspace-nav-trigger");
+  const workspaceMenu=document.getElementById("workspace-flyout");
+  const workspaceAdsLink=document.getElementById("workspace-ads-link");
+  const workspaceLanderLink=document.getElementById("workspace-lander-link");
+  const workspaceHeading=document.getElementById("workspace-heading");
+  let focusWorkspaceAfterNavigation=false;
+
+  function syncWorkspaceSection(active){
+    const lander=active&&location.hash==="#workspace-lander"&&!workspaceLanderLink.hidden;
+    document.getElementById("workspace-ads-panel").hidden=lander;
+    document.getElementById("workspace-lander-panel").hidden=!lander;
+    document.getElementById("workspace-ads-heading").hidden=lander;
+    document.getElementById("workspace-lander-heading").hidden=!lander;
+    workspaceAdsLink.removeAttribute("aria-current");
+    workspaceLanderLink.removeAttribute("aria-current");
+    if(active) (lander?workspaceLanderLink:workspaceAdsLink).setAttribute("aria-current","page");
+  }
+
+  function positionWorkspaceMenu(){
+    if(workspaceMenu.hidden) return;
+    const trigger=workspaceTrigger.getBoundingClientRect();
+    const desktop=window.matchMedia("(min-width: 960px)").matches;
+    const header=workspaceTrigger.closest("header").getBoundingClientRect();
+    const left=desktop?header.right+8:trigger.left;
+    const top=desktop?trigger.top:trigger.bottom+6;
+    workspaceMenu.style.left=Math.max(10,Math.min(left,document.documentElement.clientWidth-workspaceMenu.offsetWidth-10))+"px";
+    workspaceMenu.style.top=Math.max(10,Math.min(top,window.innerHeight-workspaceMenu.offsetHeight-10))+"px";
+  }
+  function closeWorkspaceMenu(returnFocus=false){
+    if(workspaceMenu.hidden) return;
+    workspaceMenu.hidden=true;
+    workspaceTrigger.setAttribute("aria-expanded","false");
+    if(returnFocus) workspaceTrigger.focus({preventScroll:true});
+  }
+  workspaceTrigger.addEventListener("click",function(){
+    if(!workspaceMenu.hidden){
+      closeWorkspaceMenu(true);
+      return;
+    }
+    workspaceTrigger.setAttribute("aria-expanded","true");
+    workspaceMenu.hidden=false;
+    positionWorkspaceMenu();
+    const current=workspaceMenu.querySelector('[aria-current="page"]');
+    (current||workspaceAdsLink).focus({preventScroll:true});
+    window.dispatchEvent(new Event("adrelay:workspace-menu-open"));
+  });
+  workspaceMenu.addEventListener("click",function(event){
+    const link=event.target.closest("a");
+    if(!link||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||event.button!==0) return;
+    focusWorkspaceAfterNavigation=true;
+    closeWorkspaceMenu(true);
+  });
+  document.addEventListener("pointerdown",function(event){
+    if(!workspaceMenu.contains(event.target)&&!workspaceTrigger.contains(event.target)) closeWorkspaceMenu();
+  });
+  document.addEventListener("focusin",function(event){
+    if(!workspaceMenu.contains(event.target)&&!workspaceTrigger.contains(event.target)) closeWorkspaceMenu();
+  });
+  document.addEventListener("keydown",function(event){
+    if(event.key==="Escape"&&!workspaceMenu.hidden){
+      event.preventDefault();
+      closeWorkspaceMenu(true);
+    }
+  });
+  window.addEventListener("resize",positionWorkspaceMenu);
+  window.addEventListener("scroll",positionWorkspaceMenu,{capture:true,passive:true});
+
   function show(){
+    closeWorkspaceMenu();
     var h=location.hash?location.hash.slice(1):"running";
+    if(h==="workspace-lander") h="workspace";
     if(h==="claim"){h="tasks";}
     var target=null, rtarget=null;
     if(h.indexOf("offer-")===0){target=h.slice(6);h="offers";}
@@ -4333,7 +4425,8 @@ Tap below to watch the full breakdown. 👇</p>
       sec.classList.toggle("active",sec.getAttribute("data-view")===h);
     });
     var nav=document.getElementById("tabs");
-    document.querySelectorAll("#tabs a").forEach(function(a){
+    syncWorkspaceSection(h==="workspace");
+    document.querySelectorAll("#tabs [data-view]").forEach(function(a){
       var on=a.getAttribute("data-view")===h;
       a.classList.toggle("active",on);
       if(on) a.setAttribute("aria-current","page");
@@ -4342,9 +4435,11 @@ Tap below to watch the full breakdown. 👇</p>
     });
     window.dispatchEvent(new CustomEvent("adrelay:route",{detail:h}));
     window.scrollTo(0,0);
-    if(h==="workspace"&&!workspaceGate.hidden&&!root.hasAttribute("data-site-locked")){
-      workspaceInput.focus({preventScroll:true});
+    if(h==="workspace"&&!root.hasAttribute("data-site-locked")){
+      if(!workspaceGate.hidden) workspaceInput.focus({preventScroll:true});
+      else if(focusWorkspaceAfterNavigation) workspaceHeading.focus({preventScroll:true});
     }
+    focusWorkspaceAfterNavigation=false;
     if(rtarget){
       var rd=null;
       document.querySelectorAll('details.rdetail').forEach(function(x){
@@ -4427,14 +4522,11 @@ Tap below to watch the full breakdown. 👇</p>
       if(!tab) return;
       const visible=tabs.filter(item=>!item.hidden);
       const index=visible.indexOf(tab);
-      const vertical=list.getAttribute("aria-orientation")==="vertical";
-      const previous=vertical?"ArrowUp":"ArrowLeft";
-      const next=vertical?"ArrowDown":"ArrowRight";
       let target;
       if(event.key==="Home") target=visible[0];
       else if(event.key==="End") target=visible[visible.length-1];
-      else if(event.key===previous) target=visible[(index+visible.length-1)%visible.length];
-      else if(event.key===next) target=visible[(index+1)%visible.length];
+      else if(event.key==="ArrowLeft") target=visible[(index+visible.length-1)%visible.length];
+      else if(event.key==="ArrowRight") target=visible[(index+1)%visible.length];
       else return;
       event.preventDefault();
       select(target,true);
@@ -4446,17 +4538,12 @@ Tap below to watch the full breakdown. 👇</p>
     };
   }
 
-  const setWorkspaceMode=createWorkspaceTabs("workspace-mode-tabs");
   const setWorkspaceAdTab=createWorkspaceTabs("workspace-ad-tabs");
-  const workspaceDesktop=window.matchMedia("(min-width: 960px)");
-  function syncWorkspaceOrientation(){
-    document.getElementById("workspace-mode-tabs").setAttribute("aria-orientation",workspaceDesktop.matches?"vertical":"horizontal");
-  }
-  workspaceDesktop.addEventListener("change",syncWorkspaceOrientation);
-  syncWorkspaceOrientation();
   window.addEventListener("adrelay:private-workspace",event=>{
     setWorkspaceAdTab("workspace-campaign-tab",event.detail.campaigns);
-    setWorkspaceMode("workspace-lander-tab",event.detail.lander);
+    workspaceLanderLink.hidden=!event.detail.lander;
+    syncWorkspaceSection(location.hash==="#workspace"||location.hash==="#workspace-lander");
+    positionWorkspaceMenu();
   });
 
   function unlockWorkspace(){
@@ -4470,6 +4557,7 @@ Tap below to watch the full breakdown. 👇</p>
       else{
         workspaceGate.hidden=false;
         workspaceContent.hidden=true;
+        closeWorkspaceMenu();
       }
     });
   }else{
@@ -4499,13 +4587,13 @@ Tap below to watch the full breakdown. 👇</p>
       if(digest!==workspaceVerifier){
         workspaceError.hidden=false;
         workspaceInput.setAttribute("aria-invalid","true");
-        if(location.hash==="#workspace") workspaceInput.select();
+        if(location.hash==="#workspace"||location.hash==="#workspace-lander") workspaceInput.select();
         return;
       }
       try{sessionStorage.setItem(workspaceSessionKey,workspaceVerifier);}catch(e){}
       unlockWorkspace();
-      if(location.hash==="#workspace"){
-        document.getElementById("workspace-heading").focus({preventScroll:true});
+      if(location.hash==="#workspace"||location.hash==="#workspace-lander"){
+        workspaceHeading.focus({preventScroll:true});
       }
     }catch(e){
       workspaceUnavailable.hidden=false;
@@ -5356,7 +5444,7 @@ document.addEventListener("DOMContentLoaded",function(){
       message(status,"");
       message(formStatus,"");
       render();
-      if(owner) load();
+      if(owner&&(location.hash==="#workspace"||location.hash==="#workspace-lander")) load();
     };
   }
   function createPersonalWorkspace(client){
@@ -5407,16 +5495,17 @@ document.addEventListener("DOMContentLoaded",function(){
     window.addEventListener("adrelay:route",event=>{
       if(event.detail==="workspace") load();
     });
+    window.addEventListener("adrelay:workspace-menu-open",load);
     window.addEventListener("pagehide",reset);
     window.addEventListener("pageshow",event=>{
-      if(event.persisted&&location.hash==="#workspace") load();
+      if(event.persisted) load();
     });
     return function setPersonalWorkspaceAccount(profile){
       const next=profile?.role==="employee"?profile.user_id:null;
       if(next===userId) return;
       reset();
       userId=next;
-      if(location.hash==="#workspace") load();
+      load();
     };
   }
   let taskClient=null;
