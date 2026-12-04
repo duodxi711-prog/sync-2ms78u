@@ -688,19 +688,19 @@
   .workspace-shell [hidden]{display:none!important}
   .workspace-panel{min-width:0}
   .workspace-subnav{
-    display:flex;gap:4px;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius)
+    display:flex;gap:clamp(10px,2vw,24px);margin-bottom:16px;border-bottom:1px solid var(--line)
   }
   .workspace-subnav button{
-    min-height:42px;padding:8px 12px;border:1px solid transparent;border-radius:7px;
-    background:transparent;color:var(--ink2);font-size:14px;font-weight:600;line-height:1.3;cursor:pointer
+    min-width:0;min-height:44px;margin-bottom:-1px;padding:8px 4px 10px;
+    border:0;border-bottom:2px solid transparent;background:transparent;color:var(--ink2);
+    font:inherit;font-size:14px;font-weight:600;line-height:1.35;text-align:start;cursor:pointer
   }
-  .workspace-subnav{width:fit-content;max-width:100%;flex-wrap:wrap;margin-bottom:14px}
-  .workspace-subnav button:hover{background:var(--subtle-surface,#f8f9fb)}
+  .workspace-subnav button:hover{color:var(--accent)}
   .workspace-subnav button[aria-selected="true"]{
-    color:var(--accent);background:var(--accent-bg);border-color:var(--warm-border,#efc8c1)
+    color:var(--accent);border-bottom-color:currentColor
   }
-  .workspace-subnav button:focus-visible,.workspace-snippet summary:focus-visible,
-  .workspace-snippet pre:focus-visible,.workspace-site-link:focus-visible{
+  .workspace-subnav button:focus-visible,.personal-campaign-button:focus-visible,
+  .workspace-snippet summary:focus-visible,.workspace-snippet pre:focus-visible,.workspace-site-link:focus-visible{
     outline:2px solid var(--accent);outline-offset:2px
   }
   .workspace-general,.workspace-lander,.workspace-lander-quick{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
@@ -723,11 +723,33 @@
   .personal-campaign-scroll table{min-width:740px;table-layout:fixed}
   .personal-campaign-scroll :is(td,th){font-size:13px;overflow-wrap:anywhere;vertical-align:top}
   .personal-campaign-scroll th:first-child{width:18%}
-  .personal-campaign-scroll th:last-child{width:23%}
+  .personal-campaign-scroll th:last-child{width:210px}
   .personal-campaign-scroll th small{display:block;margin-bottom:3px}
   .personal-campaign-scroll td .mono{font-size:12px}
-  .personal-campaign-actions{display:flex;gap:5px;flex-wrap:wrap}
-  .personal-campaign-actions button{font-size:12px;min-height:34px}
+  .personal-campaign-actions{display:flex;gap:6px;flex-wrap:wrap}
+  .personal-campaign-button{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    min-height:34px;padding:5px 9px;border:1px solid var(--line);border-radius:7px;
+    background:var(--card);color:var(--ink2);font:inherit;font-size:13px;font-weight:600;
+    line-height:1.3;white-space:nowrap;cursor:pointer;
+    transition:background .15s,border-color .15s,color .15s
+  }
+  .personal-campaign-button svg{flex:none;width:15px;height:15px}
+  .personal-campaign-button:hover:not(:disabled){background:var(--hover-surface,#f4f5f7);color:var(--ink)}
+  .personal-campaign-button--edit{background:transparent;border-color:transparent}
+  .personal-campaign-button--add{
+    min-height:38px;padding:7px 12px;border-color:transparent;
+    background:var(--accent-fill,var(--accent));color:#fff;font-size:14px
+  }
+  .personal-campaign-button--add:hover:not(:disabled){
+    background:var(--accent-fill,var(--accent));color:#fff;filter:brightness(.92)
+  }
+  .personal-campaign-button:disabled{opacity:.55;cursor:default}
+  @media (pointer:coarse){.personal-campaign-button{min-height:44px}}
+  @media (forced-colors:active){
+    .workspace-subnav button[aria-selected="true"]{color:Highlight;border-bottom-color:Highlight}
+    .personal-campaign-button--add{border-color:ButtonText}
+  }
   .personal-campaign-dialog{
     width:min(560px,calc(100% - 28px));max-height:calc(100dvh - 28px);padding:20px;
     border:1px solid var(--line);border-radius:var(--radius);background:var(--card);color:var(--ink)
@@ -1385,7 +1407,10 @@
         <section class="personal-campaigns" id="personal-campaigns" aria-labelledby="personal-campaign-heading">
           <div class="workspace-resource-head">
             <h4 id="personal-campaign-heading" class="sr-only"><span class="t-zh">投放记录</span><span class="t-en">Campaign records</span></h4>
-            <button type="button" id="personal-campaign-add" disabled><span class="t-zh">新增记录</span><span class="t-en">Add campaign</span></button>
+            <button type="button" class="personal-campaign-button personal-campaign-button--add" id="personal-campaign-add" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+              <span class="t-zh">新增记录</span><span class="t-en">Add campaign</span>
+            </button>
           </div>
           <div class="tbl-wrap personal-campaign-scroll" role="region" aria-labelledby="personal-campaign-heading" tabindex="0">
             <table>
@@ -5294,10 +5319,16 @@ document.addEventListener("DOMContentLoaded",function(){
         return ["http:","https:"].includes(url.protocol)&&!url.username&&!url.password?url.hostname:"";
       }catch(error){return "";}
     }
+    const actionIcons={
+      link:'<rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path>',
+      edit:'<path d="m14.5 6.5 3 3M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z"></path>'
+    };
     function button(key,action){
       const el=document.createElement("button");
       el.type="button";
-      el.textContent=t(key);
+      el.className=key==="edit"?"personal-campaign-button personal-campaign-button--edit":"personal-campaign-button";
+      el.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${actionIcons[key]}</svg>`;
+      el.append(t(key));
       el.onclick=action;
       return el;
     }
