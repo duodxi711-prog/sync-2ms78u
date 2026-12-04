@@ -659,14 +659,47 @@
   @media (forced-colors:active){.nav-icon-workspace{display:none}}
 
   .workspace-title{margin:0 0 20px;font-size:clamp(24px,3vw,32px);line-height:1.25}
-  .workspace-grid{display:grid;gap:20px;align-items:start}
-  .workspace-grid>*{min-width:0}
+  .workspace-shell{display:grid;gap:16px;align-items:start}
+  .workspace-shell [hidden]{display:none!important}
+  .workspace-panel{min-width:0}
+  .workspace-nav,.workspace-subnav{
+    display:flex;gap:4px;padding:5px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius)
+  }
+  .workspace-nav button,.workspace-subnav button{
+    min-height:42px;padding:8px 12px;border:1px solid transparent;border-radius:7px;
+    background:transparent;color:var(--ink2);font-size:14px;font-weight:600;line-height:1.3;cursor:pointer
+  }
+  .workspace-nav button{flex:1;text-align:center}
+  .workspace-subnav{width:fit-content;max-width:100%;flex-wrap:wrap;margin-bottom:14px}
+  .workspace-nav button:hover,.workspace-subnav button:hover{background:var(--subtle-surface,#f8f9fb)}
+  .workspace-nav button[aria-selected="true"],.workspace-subnav button[aria-selected="true"]{
+    color:var(--accent);background:var(--accent-bg);border-color:var(--warm-border,#efc8c1)
+  }
+  .workspace-nav button:focus-visible,.workspace-subnav button:focus-visible,.workspace-snippet summary:focus-visible,
+  .workspace-snippet pre:focus-visible,.workspace-site-link:focus-visible{
+    outline:2px solid var(--accent);outline-offset:2px
+  }
+  .workspace-general,.workspace-lander,.workspace-lander-quick{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+  .workspace-general>.workspace-resource:first-child{grid-column:1/-1}
+  .workspace-site-link{
+    display:block;padding:11px 12px;border:1px solid var(--line2);border-radius:8px;background:var(--results-surface,#f5f6f8);
+    color:var(--accent);font:13px/1.75 ui-monospace,SFMono-Regular,Consolas,monospace
+  }
+  .workspace-snippet summary{width:fit-content;min-height:36px;padding:6px 0;color:var(--ink2);font-size:14px;cursor:pointer}
+  .workspace-snippet .workspace-resource-head{margin-bottom:3px}
+  .workspace-snippet pre{max-height:420px;overflow:auto;margin:6px 0 0;border:1px solid var(--line2);border-radius:8px}
+  .workspace-snippet pre code{border:0;border-radius:0;white-space:pre;overflow-wrap:normal}
+  @media (min-width:641px){
+    .workspace-general,.workspace-lander-quick{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (min-width:960px){
+    .workspace-shell{grid-template-columns:180px minmax(0,1fr);gap:20px}
+    .workspace-nav{flex-direction:column;position:sticky;top:24px}
+    .workspace-nav button{text-align:start}
+  }
   .workspace-resource,.workspace-library-panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius)}
   .workspace-resource{padding:16px 18px}
-  .personal-workspace{margin:0 0 20px}
-  .personal-workspace[hidden]{display:none}
-  .personal-campaigns{margin:12px 0 20px;padding-bottom:18px;border-bottom:1px solid var(--line)}
-  .personal-campaigns .workspace-resource-head{gap:8px}
+  .personal-campaigns .workspace-resource-head{justify-content:flex-end}
   .personal-campaign-scroll{overflow-x:auto}
   .personal-campaign-scroll table{min-width:740px;table-layout:fixed}
   .personal-campaign-scroll :is(td,th){font-size:13px;overflow-wrap:anywhere;vertical-align:top}
@@ -684,29 +717,23 @@
   .personal-campaign-fields{display:grid;gap:10px;border:0;padding:0;margin:14px 0;min-width:0}
   .personal-campaign-fields label{display:grid;gap:4px;font-size:14px;font-weight:600}
   .personal-campaign-dialog .personal-workspace-actions{margin-top:12px}
-  .personal-workspace textarea{
-    display:block;width:100%;min-height:150px;margin:12px 0;padding:10px 12px;resize:vertical;
-    border:1px solid var(--line);border-radius:8px;background:var(--subtle-surface,#f8f9fb);color:var(--ink);font:inherit;line-height:1.6
-  }
   .personal-workspace-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
-  .personal-workspace .personal-workspace-actions [role="status"]{margin:0}
   .workspace-resource-head,.workspace-item-head,.workspace-dataset,.workspace-download{
     display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px
   }
   .workspace-resource-head{margin-bottom:12px}
   .workspace-resource h4{margin:0;font-size:14px;line-height:1.5}
-  .workspace-dataset,.workspace-download{margin-top:12px}
   .workspace-dataset>span{color:var(--ink2);font-size:13px}
-  .workspace-grid .cpy{min-height:34px;padding:5px 10px;color:var(--accent);font-size:12px;font-weight:650}
+  .workspace-shell .cpy{min-height:34px;padding:5px 10px;color:var(--accent);font-size:12px;font-weight:650}
   .workspace-download-link{
     display:inline-flex;align-items:center;min-height:34px;padding:5px 10px;
     border:1px solid var(--line);border-radius:6px;background:var(--card);
     color:var(--accent);font-size:12px;font-weight:650;text-decoration:none;
   }
   .workspace-download-link:hover{background:var(--accent-bg);border-color:var(--warm-border,#efc8c1)}
-  .workspace-grid .cpy.done{color:var(--good-text,#13865f)}
-  .workspace-grid .cpy.fail{color:var(--warn-text,#8a5b00)}
-  .workspace-grid .cpy:focus-visible,.workspace-download-link:focus-visible,.workspace-library-controls button:focus-visible{
+  .workspace-shell .cpy.done{color:var(--good-text,#13865f)}
+  .workspace-shell .cpy.fail{color:var(--warn-text,#8a5b00)}
+  .workspace-shell .cpy:focus-visible,.workspace-download-link:focus-visible,.workspace-library-controls button:focus-visible{
     outline:2px solid var(--accent);outline-offset:2px
   }
   .workspace-resource code{
@@ -751,17 +778,15 @@
   }
   .workspace-copy-text{margin:4px 0 0;font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
   .workspace-copy-empty{margin:8px 0;color:var(--ink2);font-size:14px}
-  .workspace-grid [hidden]{display:none!important}
   @media (max-width:640px){
     .workspace-title{margin-bottom:14px}
     .workspace-resource{padding:13px}
     .workspace-filter-row{grid-template-columns:4.3rem minmax(0,1fr);padding:8px 12px}
-    .workspace-grid .cpy,.workspace-download-link,.workspace-library-controls button,.workspace-filter-label{min-height:44px}
+    .workspace-shell .cpy,.workspace-download-link,.workspace-library-controls button,.workspace-filter-label{min-height:44px}
   }
   @media screen and (min-width:960px){
     main:has(>.view[data-view="workspace"].active){max-width:1580px;padding-bottom:22px}
-    .workspace-grid{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
-    .workspace-library-panel{max-height:max(300px,calc(100vh - 140px));max-height:max(300px,calc(100dvh - 140px))}
+    .workspace-library-panel{max-height:max(300px,calc(100vh - 200px));max-height:max(300px,calc(100dvh - 200px))}
     .workspace-library-scroll{overflow-y:auto;overscroll-behavior-y:contain;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:var(--muted,#aab1bd) transparent}
   }
 
@@ -1305,74 +1330,74 @@
       <button type="submit" class="access-submit" disabled><span class="t-zh">解锁</span><span class="t-en">Unlock</span></button>
     </form>
   </div>
-  <section class="personal-workspace workspace-resource business-view" id="personal-workspace" aria-labelledby="personal-workspace-title" hidden>
-    <h3 id="personal-workspace-title"><span class="t-zh">个人私有区</span><span class="t-en">Private Notes</span></h3>
-    <section class="personal-campaigns" id="personal-campaigns" aria-labelledby="personal-campaign-heading">
-      <div class="workspace-resource-head">
-        <h4 id="personal-campaign-heading"><span class="t-zh">投放记录</span><span class="t-en">Campaign records</span></h4>
-        <button type="button" id="personal-campaign-add" disabled><span class="t-zh">新增记录</span><span class="t-en">Add campaign</span></button>
+  <div class="workspace-shell" id="workspace-content" hidden>
+    <div class="workspace-nav" id="workspace-mode-tabs" role="tablist" aria-label="工作台功能 / Workspace sections">
+      <button type="button" id="workspace-ads-tab" role="tab" aria-selected="true" aria-controls="workspace-ads-panel"><span class="t-zh">投放广告</span><span class="t-en">Ad Launch</span></button>
+      <button type="button" id="workspace-lander-tab" role="tab" aria-selected="false" aria-controls="workspace-lander-panel" tabindex="-1" hidden>VSL / Lander <span class="t-zh">配置</span><span class="t-en">Setup</span></button>
+    </div>
+    <section class="workspace-panel" id="workspace-ads-panel" role="tabpanel" aria-labelledby="workspace-ads-tab">
+      <div class="workspace-subnav" id="workspace-ad-tabs" role="tablist" aria-label="投放广告资源 / Ad launch resources">
+        <button type="button" id="workspace-parameters-tab" role="tab" aria-selected="true" aria-controls="workspace-parameters-panel"><span class="t-zh">投放参数</span><span class="t-en">Tracking Parameters</span></button>
+        <button type="button" id="workspace-campaign-tab" role="tab" aria-selected="false" aria-controls="personal-workspace" tabindex="-1" hidden><span class="t-zh">投放链接</span><span class="t-en">Campaign Links</span></button>
+        <button type="button" id="workspace-copy-tab" role="tab" aria-selected="false" aria-controls="workspace-copy-panel" tabindex="-1"><span class="t-zh">文案库</span><span class="t-en">Ad Copy</span></button>
       </div>
-      <div class="tbl-wrap personal-campaign-scroll" role="region" aria-labelledby="personal-campaign-heading" tabindex="0">
-        <table>
-          <thead><tr>
-            <th scope="col">Campaign</th>
-            <th scope="col"><span class="t-zh">RedTrack 链接</span><span class="t-en">RedTrack URL</span></th>
-            <th scope="col"><span class="t-zh">安全页</span><span class="t-en">Safe page</span></th>
-            <th scope="col"><span class="t-zh">投放链接</span><span class="t-en">Destination URL</span></th>
-            <th scope="col"><span class="t-zh">操作</span><span class="t-en">Actions</span></th>
-          </tr></thead>
-          <tbody id="personal-campaign-rows"></tbody>
-        </table>
-      </div>
-      <p id="personal-campaign-status" role="status"></p>
-      <dialog id="personal-campaign-dialog" class="personal-campaign-dialog" aria-labelledby="personal-campaign-form-title">
-        <h4 id="personal-campaign-form-title"><span class="t-zh">Campaign 投放记录</span><span class="t-en">Campaign record</span></h4>
-        <form method="post" id="personal-campaign-form" autocomplete="off">
-          <fieldset class="personal-campaign-fields">
-            <label><span class="t-zh">RedTrack 编号</span><span class="t-en">RedTrack ID</span><input name="redtrack_id" type="text" inputmode="numeric" pattern="[0-9]{1,16}" maxlength="16" required spellcheck="false" autocomplete="off"></label>
-            <label><span class="t-zh">Campaign 名称</span><span class="t-en">Campaign name</span><input name="name" type="text" maxlength="160" required spellcheck="false" autocomplete="off"></label>
-            <label><span class="t-zh">RedTrack 链接</span><span class="t-en">RedTrack URL</span><input name="redtrack_url" type="url" maxlength="2048" required spellcheck="false" autocomplete="off"></label>
-            <label><span class="t-zh">安全页域名或路径</span><span class="t-en">Safe-page domain or path</span><input name="safe_domain" type="text" maxlength="512" spellcheck="false" autocomplete="off"></label>
-            <label><span class="t-zh">安全页标题</span><span class="t-en">Safe-page title</span><input name="safe_title" type="text" maxlength="512" spellcheck="false" autocomplete="off"></label>
-            <label><span class="t-zh">投放链接</span><span class="t-en">Destination URL</span><input name="destination_url" type="url" maxlength="2048" required spellcheck="false" autocomplete="off"></label>
-          </fieldset>
-          <p id="personal-campaign-form-status" role="status"></p>
-          <div class="personal-workspace-actions">
-            <button type="submit" class="primary"><span class="t-zh">保存记录</span><span class="t-en">Save record</span></button>
-            <button type="button" id="personal-campaign-cancel"><span class="t-zh">取消</span><span class="t-en">Cancel</span></button>
+      <section class="workspace-general" id="workspace-parameters-panel" role="tabpanel" aria-labelledby="workspace-parameters-tab" tabindex="0">
+        <article class="workspace-resource" aria-labelledby="facebook-parameters-heading">
+          <div class="workspace-resource-head">
+            <h4 id="facebook-parameters-heading"><span class="t-zh">Facebook URL 参数</span><span class="t-en">Facebook URL Parameters</span></h4>
+            <button type="button" class="cpy" data-copy-target="facebook-url-parameters" data-copy-kind="parameters" aria-live="polite"><span class="t-zh">复制参数</span><span class="t-en">Copy parameters</span></button>
           </div>
-        </form>
-      </dialog>
-    </section>
-    <form id="personal-workspace-form" method="post" autocomplete="off">
-      <label for="personal-workspace-content"><span class="t-zh">笔记</span><span class="t-en">Notes</span></label>
-      <textarea id="personal-workspace-content" maxlength="50000" rows="6"></textarea>
-      <div class="personal-workspace-actions">
-        <button class="primary" type="submit"><span class="t-zh">保存</span><span class="t-en">Save</span></button>
-        <p id="personal-workspace-status" role="status"></p>
-      </div>
-    </form>
-  </section>
-  <div class="workspace-grid" id="workspace-content" hidden>
-    <section class="workspace-general" aria-labelledby="workspace-general-heading">
-      <h3 class="sr-only" id="workspace-general-heading"><span class="t-zh">通用信息</span><span class="t-en">General Information</span></h3>
-      <article class="workspace-resource" aria-labelledby="facebook-parameters-heading">
-        <div class="workspace-resource-head">
-          <h4 id="facebook-parameters-heading"><span class="t-zh">Facebook URL 参数</span><span class="t-en">Facebook URL Parameters</span></h4>
-          <button type="button" class="cpy" data-copy-target="facebook-url-parameters" data-copy-kind="parameters" aria-live="polite"><span class="t-zh">复制参数</span><span class="t-en">Copy parameters</span></button>
-        </div>
-        <code id="facebook-url-parameters">cwr={{campaign.id}}&amp;cname={{campaign.name}}&amp;domain={{domain}}&amp;placement={{placement}}&amp;adset={{adset.name}}&amp;adname={{ad.name}}&amp;site={{site_source_name}}&amp;xid=1cj51r4o&amp;sub1={{ad.id}}&amp;sub2={{adset.id}}&amp;sub3={{campaign.id}}&amp;sub4={{ad.name}}&amp;sub5={{adset.name}}&amp;sub6={{campaign.name}}&amp;sub7={{placement}}&amp;sub8={{site_source_name}}&amp;utm_source=facebook&amp;utm_medium=paid</code>
-      </article>
-      <article class="workspace-resource workspace-dataset">
-        <h4>Dataset</h4>
-        <span><span class="t-zh">待补充</span><span class="t-en">Pending</span></span>
-      </article>
-      <article class="workspace-resource workspace-download" aria-labelledby="weight-loss-catalog-heading">
-        <h4 id="weight-loss-catalog-heading"><span class="t-zh">减肥目录商品×10</span><span class="t-en">Weight Loss Catalog ×10</span></h4>
-        <a class="workspace-download-link" href="./downloads/Weight_Loss_Catalog_10.csv" download="Weight_Loss_Catalog_10.csv" aria-describedby="weight-loss-catalog-heading"><span class="t-zh">下载 CSV</span><span class="t-en">Download CSV</span></a>
-      </article>
-    </section>
-    <section class="workspace-library" aria-labelledby="workspace-library-heading">
+          <code id="facebook-url-parameters">cwr={{campaign.id}}&amp;cname={{campaign.name}}&amp;domain={{domain}}&amp;placement={{placement}}&amp;adset={{adset.name}}&amp;adname={{ad.name}}&amp;site={{site_source_name}}&amp;xid=1cj51r4o&amp;sub1={{ad.id}}&amp;sub2={{adset.id}}&amp;sub3={{campaign.id}}&amp;sub4={{ad.name}}&amp;sub5={{adset.name}}&amp;sub6={{campaign.name}}&amp;sub7={{placement}}&amp;sub8={{site_source_name}}&amp;utm_source=facebook&amp;utm_medium=paid</code>
+        </article>
+        <article class="workspace-resource workspace-dataset">
+          <h4>Dataset</h4>
+          <span><span class="t-zh">待补充</span><span class="t-en">Pending</span></span>
+        </article>
+        <article class="workspace-resource workspace-download" aria-labelledby="weight-loss-catalog-heading">
+          <h4 id="weight-loss-catalog-heading"><span class="t-zh">减肥目录商品×10</span><span class="t-en">Weight Loss Catalog ×10</span></h4>
+          <a class="workspace-download-link" href="./downloads/Weight_Loss_Catalog_10.csv" download="Weight_Loss_Catalog_10.csv" aria-describedby="weight-loss-catalog-heading"><span class="t-zh">下载 CSV</span><span class="t-en">Download CSV</span></a>
+        </article>
+      </section>
+      <section class="workspace-resource" id="personal-workspace" role="tabpanel" aria-labelledby="workspace-campaign-tab" tabindex="0" hidden>
+        <section class="personal-campaigns" id="personal-campaigns" aria-labelledby="personal-campaign-heading">
+          <div class="workspace-resource-head">
+            <h4 id="personal-campaign-heading" class="sr-only"><span class="t-zh">投放记录</span><span class="t-en">Campaign records</span></h4>
+            <button type="button" id="personal-campaign-add" disabled><span class="t-zh">新增记录</span><span class="t-en">Add campaign</span></button>
+          </div>
+          <div class="tbl-wrap personal-campaign-scroll" role="region" aria-labelledby="personal-campaign-heading" tabindex="0">
+            <table>
+              <thead><tr>
+                <th scope="col">Campaign</th>
+                <th scope="col"><span class="t-zh">RedTrack 链接</span><span class="t-en">RedTrack URL</span></th>
+                <th scope="col"><span class="t-zh">安全页</span><span class="t-en">Safe page</span></th>
+                <th scope="col"><span class="t-zh">投放链接</span><span class="t-en">Destination URL</span></th>
+                <th scope="col"><span class="t-zh">操作</span><span class="t-en">Actions</span></th>
+              </tr></thead>
+              <tbody id="personal-campaign-rows"></tbody>
+            </table>
+          </div>
+          <p id="personal-campaign-status" role="status"></p>
+          <dialog id="personal-campaign-dialog" class="personal-campaign-dialog" aria-labelledby="personal-campaign-form-title">
+            <h4 id="personal-campaign-form-title"><span class="t-zh">Campaign 投放记录</span><span class="t-en">Campaign record</span></h4>
+            <form method="post" id="personal-campaign-form" autocomplete="off">
+              <fieldset class="personal-campaign-fields">
+                <label><span class="t-zh">RedTrack 编号</span><span class="t-en">RedTrack ID</span><input name="redtrack_id" type="text" inputmode="numeric" pattern="[0-9]{1,16}" maxlength="16" required spellcheck="false" autocomplete="off"></label>
+                <label><span class="t-zh">Campaign 名称</span><span class="t-en">Campaign name</span><input name="name" type="text" maxlength="160" required spellcheck="false" autocomplete="off"></label>
+                <label><span class="t-zh">RedTrack 链接</span><span class="t-en">RedTrack URL</span><input name="redtrack_url" type="url" maxlength="2048" required spellcheck="false" autocomplete="off"></label>
+                <label><span class="t-zh">安全页域名或路径</span><span class="t-en">Safe-page domain or path</span><input name="safe_domain" type="text" maxlength="512" spellcheck="false" autocomplete="off"></label>
+                <label><span class="t-zh">安全页标题</span><span class="t-en">Safe-page title</span><input name="safe_title" type="text" maxlength="512" spellcheck="false" autocomplete="off"></label>
+                <label><span class="t-zh">投放链接</span><span class="t-en">Destination URL</span><input name="destination_url" type="url" maxlength="2048" required spellcheck="false" autocomplete="off"></label>
+              </fieldset>
+              <p id="personal-campaign-form-status" role="status"></p>
+              <div class="personal-workspace-actions">
+                <button type="submit" class="primary"><span class="t-zh">保存记录</span><span class="t-en">Save record</span></button>
+                <button type="button" id="personal-campaign-cancel"><span class="t-zh">取消</span><span class="t-en">Cancel</span></button>
+              </div>
+            </form>
+          </dialog>
+        </section>
+      </section>
+    <section class="workspace-library" id="workspace-copy-panel" role="tabpanel" aria-labelledby="workspace-copy-tab" tabindex="0" hidden>
       <h3 class="sr-only" id="workspace-library-heading"><span class="t-zh">文案库</span><span class="t-en">Ad Copy Library</span></h3>
       <div class="workspace-library-panel">
         <div class="workspace-library-controls">
@@ -1510,6 +1535,45 @@ Tap below to watch the full breakdown. 👇</p>
           <p class="workspace-copy-empty" role="status" hidden><span class="t-zh">没有符合筛选条件的文案。</span><span class="t-en">No ad copy matches these filters.</span></p>
         </div>
       </div>
+    </section>
+    </section>
+    <section class="workspace-panel workspace-lander" id="workspace-lander-panel" role="tabpanel" aria-labelledby="workspace-lander-tab" tabindex="0" hidden>
+      <div class="workspace-lander-quick">
+        <article class="workspace-resource">
+          <div class="workspace-resource-head">
+            <h4 id="workspace-affiliate-heading"><span class="t-zh">购买链接参数</span><span class="t-en">Purchase Link Parameter</span></h4>
+            <button type="button" class="cpy" data-copy-target="workspace-affiliate-id" aria-describedby="workspace-affiliate-heading" aria-live="polite"><span class="t-zh">复制</span><span class="t-en">Copy</span></button>
+          </div>
+          <code id="workspace-affiliate-id">{affiliate_id}</code>
+        </article>
+        <article class="workspace-resource">
+          <div class="workspace-resource-head">
+            <h4 id="workspace-vturb-heading"><span class="t-zh">VSL 视频上传网站</span><span class="t-en">VSL Video Hosting</span></h4>
+            <button type="button" class="cpy" data-copy-target="workspace-vturb-domain" aria-describedby="workspace-vturb-heading" aria-live="polite"><span class="t-zh">复制</span><span class="t-en">Copy</span></button>
+          </div>
+          <a class="workspace-site-link" id="workspace-vturb-domain" href="https://vturb.com/" target="_blank" rel="noopener noreferrer">vturb.com</a>
+        </article>
+      </div>
+      <article class="workspace-resource workspace-snippet">
+        <div class="workspace-resource-head">
+          <h4 id="workspace-buygoods-heading">BuyGoods <span class="t-zh">回传 JS</span><span class="t-en">Postback JS</span></h4>
+          <button type="button" class="cpy" data-copy-target="workspace-buygoods-js" aria-describedby="workspace-buygoods-heading" aria-live="polite" disabled><span class="t-zh">复制</span><span class="t-en">Copy</span></button>
+        </div>
+        <details>
+          <summary><span class="t-zh">查看代码</span><span class="t-en">View Code</span></summary>
+          <pre tabindex="0" role="region" aria-labelledby="workspace-buygoods-heading"><code id="workspace-buygoods-js"></code></pre>
+        </details>
+      </article>
+      <article class="workspace-resource workspace-snippet">
+        <div class="workspace-resource-head">
+          <h4 id="workspace-jvzoo-heading">JVZoo <span class="t-zh">回传 JS</span><span class="t-en">Postback JS</span></h4>
+          <button type="button" class="cpy" data-copy-target="workspace-jvzoo-js" aria-describedby="workspace-jvzoo-heading" aria-live="polite" disabled><span class="t-zh">复制</span><span class="t-en">Copy</span></button>
+        </div>
+        <details>
+          <summary><span class="t-zh">查看代码</span><span class="t-en">View Code</span></summary>
+          <pre tabindex="0" role="region" aria-labelledby="workspace-jvzoo-heading"><code id="workspace-jvzoo-js"></code></pre>
+        </details>
+      </article>
     </section>
   </div>
 </section>
@@ -4342,6 +4406,59 @@ Tap below to watch the full breakdown. 👇</p>
   const workspaceSalt="05e0bd7d068c8da6ace80adec79236c9";
   const workspaceVerifier="66d64571ab9efc5648ecb78dbdd4ef007a760c63ad1b2a8e63078e968cd90595";
 
+  function createWorkspaceTabs(id){
+    const list=document.getElementById(id);
+    const tabs=[...list.querySelectorAll('[role="tab"]')];
+    function select(active,focus=false){
+      tabs.forEach(tab=>{
+        const selected=tab===active;
+        tab.setAttribute("aria-selected",String(selected));
+        tab.tabIndex=selected?0:-1;
+        document.getElementById(tab.getAttribute("aria-controls")).hidden=!selected;
+      });
+      if(focus) active.focus();
+    }
+    list.addEventListener("click",event=>{
+      const tab=event.target.closest('[role="tab"]');
+      if(tab&&!tab.hidden) select(tab);
+    });
+    list.addEventListener("keydown",event=>{
+      const tab=event.target.closest('[role="tab"]');
+      if(!tab) return;
+      const visible=tabs.filter(item=>!item.hidden);
+      const index=visible.indexOf(tab);
+      const vertical=list.getAttribute("aria-orientation")==="vertical";
+      const previous=vertical?"ArrowUp":"ArrowLeft";
+      const next=vertical?"ArrowDown":"ArrowRight";
+      let target;
+      if(event.key==="Home") target=visible[0];
+      else if(event.key==="End") target=visible[visible.length-1];
+      else if(event.key===previous) target=visible[(index+visible.length-1)%visible.length];
+      else if(event.key===next) target=visible[(index+1)%visible.length];
+      else return;
+      event.preventDefault();
+      select(target,true);
+    });
+    return function setTabAvailability(id,available){
+      const tab=document.getElementById(id);
+      tab.hidden=!available;
+      if(!available&&tab.getAttribute("aria-selected")==="true") select(tabs[0]);
+    };
+  }
+
+  const setWorkspaceMode=createWorkspaceTabs("workspace-mode-tabs");
+  const setWorkspaceAdTab=createWorkspaceTabs("workspace-ad-tabs");
+  const workspaceDesktop=window.matchMedia("(min-width: 960px)");
+  function syncWorkspaceOrientation(){
+    document.getElementById("workspace-mode-tabs").setAttribute("aria-orientation",workspaceDesktop.matches?"vertical":"horizontal");
+  }
+  workspaceDesktop.addEventListener("change",syncWorkspaceOrientation);
+  syncWorkspaceOrientation();
+  window.addEventListener("adrelay:private-workspace",event=>{
+    setWorkspaceAdTab("workspace-campaign-tab",event.detail.campaigns);
+    setWorkspaceMode("workspace-lander-tab",event.detail.lander);
+  });
+
   function unlockWorkspace(){
     workspaceInput.value="";
     workspaceGate.hidden=true;
@@ -4441,12 +4558,18 @@ Tap below to watch the full breakdown. 👇</p>
     clearTimeout(b._t);
     if(st) b._t=setTimeout(function(){setState(b,"");},st==="fail"?3000:1500);
   }
-  function bindCopy(b,text,cell){
+  function bindCopy(b,readText,cell){
     setState(b,"");
     b.addEventListener("click",function(e){
       e.preventDefault();
+      var text=readText();
+      if(!text) return;
       var done=function(){setState(b,"done");};
-      var fail=function(){setState(b,fallback(text,cell)?"done":"fail");};
+      var fail=function(){
+        const details=cell.closest(".workspace-snippet details");
+        if(details) details.open=true;
+        setState(b,fallback(text,cell)?"done":"fail");
+      };
       try{
         if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,fail);}
         else fail();
@@ -4486,22 +4609,20 @@ Tap below to watch the full breakdown. 👇</p>
   });
   document.querySelectorAll("button[data-copy-target]").forEach(function(b){
     var target=document.getElementById(b.dataset.copyTarget);
-    if(target) bindCopy(b,target.textContent,target);
+    if(target) bindCopy(b,function(){return target.textContent;},target);
   });
   document.querySelectorAll("td.mono, div.mono").forEach(function(cell){
     var text=vslText(cell);
     if(!/^(FB|Facebook)-/.test(text)) return;
     var b=document.createElement("button");b.type="button";b.setAttribute("aria-label","Copy VSL");
-    bindCopy(b,text,cell);
+    bindCopy(b,function(){return text;},cell);
     var row=document.createElement("div");row.className="vrow";
     var nm=document.createElement("span");nm.className="vname";
     while(cell.firstChild) nm.appendChild(cell.firstChild);
     row.appendChild(nm);row.appendChild(b);cell.appendChild(row);
   });
-  document.querySelectorAll(".langsw button").forEach(function(btn){
-    btn.addEventListener("click",function(){
-      document.querySelectorAll(".cpy").forEach(function(b){ if(!b.classList.contains("done")&&!b.classList.contains("fail")) setState(b,""); });
-    });
+  window.addEventListener("adrelay:language",function(){
+    document.querySelectorAll(".cpy").forEach(function(b){ if(!b.classList.contains("done")&&!b.classList.contains("fail")) setState(b,""); });
   });
 })();
 </script>
@@ -5240,98 +5361,61 @@ document.addEventListener("DOMContentLoaded",function(){
   }
   function createPersonalWorkspace(client){
     const setCampaignOwner=createPersonalCampaigns(client);
-    const card=document.getElementById("personal-workspace");
-    const form=document.getElementById("personal-workspace-form");
-    const content=document.getElementById("personal-workspace-content");
-    const save=form.querySelector("button[type=submit]");
-    const status=document.getElementById("personal-workspace-status");
-    const messages={
-      saving:["正在保存…","Saving…"],
-      saved:["已保存。","Saved."],
-      conflict:["内容已在其他标签页更新。请先复制当前改动，再刷新核对。","These notes changed in another tab. Copy your edits before refreshing."],
-      error:["保存失败，当前输入已保留。请重试。","Save failed. Your edits are still here. Try again."]
-    };
-    let userId=null, revision=null, request=0, loading=false, message="";
-    function setStatus(key){
-      message=key;
-      status.textContent=messages[key]?.[root.dataset.lang==="en"?1:0]||"";
-      status.toggleAttribute("data-error",key==="error"||key==="conflict");
+    const buygoods=document.getElementById("workspace-buygoods-js");
+    const jvzoo=document.getElementById("workspace-jvzoo-js");
+    const snippets=[buygoods,jvzoo].map(code=>({
+      code,
+      button:document.querySelector('[data-copy-target="'+code.id+'"]'),
+      preview:code.closest("details")
+    }));
+    let userId=null, request=0, loading=false, loaded=false;
+
+    function showPrivateResources(row){
+      const values=[row?.buygoods_postback_js,row?.jvzoo_postback_js];
+      snippets.forEach(({code,button,preview},index)=>{
+        code.textContent=values[index]||"";
+        button.disabled=!values[index];
+        preview.open=false;
+      });
+      window.dispatchEvent(new CustomEvent("adrelay:private-workspace",{
+        detail:{campaigns:Boolean(row),lander:values.some(Boolean)}
+      }));
+      setCampaignOwner(row?userId:null);
+    }
+    function reset(){
+      request++;
+      loading=false;
+      loaded=false;
+      showPrivateResources(null);
     }
     async function load(){
-      if(!userId||loading||revision!==null) return;
+      if(!userId||loading||loaded) return;
       loading=true;
       const current=request;
       try{
         const {data,error}=await client.from("adrelay_personal_workspace")
-          .select("content,revision").eq("user_id",userId).maybeSingle();
-        if(current!==request||error||!data) return;
-        content.value=data.content;
-        revision=data.revision;
-        card.hidden=false;
-        setCampaignOwner(userId);
+          .select("user_id,buygoods_postback_js,jvzoo_postback_js").eq("user_id",userId).maybeSingle();
+        if(current!==request||error) return;
+        loaded=true;
+        showPrivateResources(data);
       }catch(error){
-        // Keep the editor hidden if the account's saved row cannot be read.
+        // Access and content are loaded again the next time the workspace opens.
       }finally{
         if(current===request) loading=false;
       }
     }
-    form.addEventListener("submit",async function(event){
-      event.preventDefault();
-      if(!userId||revision===null||save.disabled) return;
-      const current=request;
-      save.disabled=true;
-      content.readOnly=true;
-      setStatus("saving");
-      try{
-        const {data,error}=await client.from("adrelay_personal_workspace")
-          .update({content:content.value,revision:revision+1})
-          .eq("user_id",userId).eq("revision",revision)
-          .select("revision").maybeSingle();
-        if(current!==request) return;
-        if(error) throw error;
-        if(!data){
-          setStatus("conflict");
-          return;
-        }
-        revision=data.revision;
-        setStatus("saved");
-      }catch(error){
-        if(current===request) setStatus("error");
-      }finally{
-        if(current===request){
-          save.disabled=false;
-          content.readOnly=false;
-        }
-      }
-    });
-    content.addEventListener("input",()=>setStatus(""));
-    window.addEventListener("adrelay:language",()=>setStatus(message));
     window.addEventListener("adrelay:route",event=>{
       if(event.detail==="workspace") load();
     });
-    window.addEventListener("pagehide",()=>{
-      if(revision===null&&!loading) return;
-      setCampaignOwner(null);
-      card.hidden=true;
-      content.value="";
-      request++;
-    });
+    window.addEventListener("pagehide",reset);
     window.addEventListener("pageshow",event=>{
-      if(event.persisted&&userId&&(revision!==null||loading)) location.reload();
+      if(event.persisted&&location.hash==="#workspace") load();
     });
     return function setPersonalWorkspaceAccount(profile){
       const next=profile?.role==="employee"?profile.user_id:null;
       if(next===userId) return;
-      setCampaignOwner(null);
+      reset();
       userId=next;
-      revision=null;
-      request++;
-      loading=false;
-      card.hidden=true;
-      content.value="";
-      content.readOnly=false;
-      save.disabled=false;
-      setStatus("");
       if(location.hash==="#workspace") load();
     };
   }
