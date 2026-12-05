@@ -759,12 +759,18 @@
   .personal-campaign-fields label{display:grid;gap:4px;font-size:14px;font-weight:600}
   .personal-campaign-dialog .personal-workspace-actions{margin-top:12px}
   .personal-workspace-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
-  .workspace-resource-head,.workspace-item-head,.workspace-dataset,.workspace-download{
+  .workspace-resource-head,.workspace-item-head,.workspace-download{
     display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px
   }
   .workspace-resource-head{margin-bottom:12px}
   .workspace-resource h4{margin:0;font-size:14px;line-height:1.5}
-  .workspace-dataset>span{color:var(--ink2);font-size:13px}
+  .workspace-dataset-list{margin:8px 0 0}
+  .workspace-dataset-row,.workspace-dataset-row dd{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+  .workspace-dataset-row{justify-content:space-between;padding:8px 0}
+  .workspace-dataset-row+.workspace-dataset-row{border-top:1px solid var(--line2)}
+  .workspace-dataset-row dt{font-size:14px;font-weight:600}
+  .workspace-dataset-row dd{margin:0}
+  .workspace-dataset-row dd code{padding:4px 8px}
   .workspace-shell .cpy{min-height:34px;padding:5px 10px;color:var(--accent);font-size:12px;font-weight:650}
   .workspace-download-link{
     display:inline-flex;align-items:center;min-height:34px;padding:5px 10px;
@@ -1266,9 +1272,38 @@
           </div>
           <code id="facebook-url-parameters">cwr={{campaign.id}}&amp;cname={{campaign.name}}&amp;domain={{domain}}&amp;placement={{placement}}&amp;adset={{adset.name}}&amp;adname={{ad.name}}&amp;site={{site_source_name}}&amp;xid=1cj51r4o&amp;sub1={{ad.id}}&amp;sub2={{adset.id}}&amp;sub3={{campaign.id}}&amp;sub4={{ad.name}}&amp;sub5={{adset.name}}&amp;sub6={{campaign.name}}&amp;sub7={{placement}}&amp;sub8={{site_source_name}}&amp;utm_source=facebook&amp;utm_medium=paid</code>
         </article>
-        <article class="workspace-resource workspace-dataset">
-          <h4>Dataset</h4>
-          <span><span class="t-zh">待补充</span><span class="t-en">Pending</span></span>
+        <article class="workspace-resource" aria-labelledby="workspace-dataset-heading">
+          <h4 id="workspace-dataset-heading">Dataset</h4>
+          <dl class="workspace-dataset-list">
+            <div class="workspace-dataset-row">
+              <dt id="dataset-pink-salt-hack-label">Pink Salt Hack</dt>
+              <dd>
+                <code id="dataset-pink-salt-hack-id">789686034220716</code>
+                <button type="button" class="cpy" data-copy-target="dataset-pink-salt-hack-id" aria-describedby="dataset-pink-salt-hack-label" aria-live="polite"><span class="t-zh">复制</span><span class="t-en">Copy</span></button>
+              </dd>
+            </div>
+            <div class="workspace-dataset-row">
+              <dt id="dataset-eyes-label">eyes</dt>
+              <dd>
+                <code id="dataset-eyes-id">1115741883819300</code>
+                <button type="button" class="cpy" data-copy-target="dataset-eyes-id" aria-describedby="dataset-eyes-label" aria-live="polite"><span class="t-zh">复制</span><span class="t-en">Copy</span></button>
+              </dd>
+            </div>
+            <div class="workspace-dataset-row">
+              <dt id="dataset-memory-label">Memory</dt>
+              <dd>
+                <code id="dataset-memory-id">683055884129491</code>
+                <button type="button" class="cpy" data-copy-target="dataset-memory-id" aria-describedby="dataset-memory-label" aria-live="polite"><span class="t-zh">复制</span><span class="t-en">Copy</span></button>
+              </dd>
+            </div>
+            <div class="workspace-dataset-row">
+              <dt id="dataset-blood-label">Blood</dt>
+              <dd>
+                <code id="dataset-blood-id">583759417389338</code>
+                <button type="button" class="cpy" data-copy-target="dataset-blood-id" aria-describedby="dataset-blood-label" aria-live="polite"><span class="t-zh">复制</span><span class="t-en">Copy</span></button>
+              </dd>
+            </div>
+          </dl>
         </article>
         <article class="workspace-resource workspace-download" aria-labelledby="weight-loss-catalog-heading">
           <h4 id="weight-loss-catalog-heading"><span class="t-zh">减肥目录商品×10</span><span class="t-en">Weight Loss Catalog ×10</span></h4>
