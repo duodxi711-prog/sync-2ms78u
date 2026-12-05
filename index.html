@@ -886,22 +886,14 @@
   html[data-site-locked] body>header.top,
   html[data-site-locked] body>main,
   html:not([data-site-locked]) #site-access,
-  #site-access [hidden],#workspace-access[hidden],#workspace-access [hidden],#workspace-content[hidden]{display:none!important}
+  #site-access [hidden],#workspace-content[hidden]{display:none!important}
   #site-access{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px}
   .site-access-card{width:min(100%,390px);padding:30px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 32px #1c22300d}
   .site-access-brand{margin:0 0 12px;color:var(--accent);font:700 34px/1.1 Georgia,serif;letter-spacing:-.04em}
-  .site-access-card :is(h1,h3){font-size:20px;line-height:1.4;margin:0 0 6px}
+  .site-access-card h2{font-size:20px;line-height:1.4;margin:0 0 6px}
   .site-access-hint{margin:0 0 18px;color:var(--ink2);font-size:14px}
-  .site-access-card label{display:block;margin-bottom:5px;font-size:14px;font-weight:600}
-  .access-password,.access-submit{width:100%;min-height:44px;border-radius:8px;font:inherit}
-  .access-password{padding:8px 11px;border:1px solid var(--muted,#a9b2c0);background:var(--card,#fff);color:var(--ink)}
-  .access-password[aria-invalid="true"]{border-color:var(--accent)}
-  .access-submit{margin-top:12px;padding:8px 12px;border:0;background:var(--accent-fill,var(--accent));color:#fff;font-weight:600;cursor:pointer}
-  .access-submit:disabled{opacity:.6;cursor:default}
   .site-access-card :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
   .site-access-error{margin:8px 0 0;color:var(--danger-text,#a52516);font-size:14px}
-  #workspace-access{margin:20px auto 0;padding:clamp(18px,5vw,30px)}
-  html[data-account-entry] #legacy-site-access,html:not([data-account-entry]) #account-site-access{display:none}
   .account-entry-link{display:inline-block;margin-top:12px;color:var(--accent);font-weight:650}
   html:not([data-account-role]) :is(#daily-nav-link,.view[data-view="daily"]),
   html:not([data-account-role="admin"]) :is(#management-nav-link,.view[data-view="management"]),
@@ -969,105 +961,14 @@
     root.setAttribute("data-account-entry","");
     return;
   }
-  if(access!=="team"){
-    const account=new URL("./account.html",location.href);
-    account.searchParams.set("v","7");
-    const lang=params.get("lang");
-    if(lang==="zh"||lang==="en") account.searchParams.set("lang",lang);
-    // Keep bookmarks for reports, tasks and individual offers through sign-in.
-    const view=location.hash.slice(1);
-    if(/^[a-z0-9_-]{1,100}$/i.test(view)) account.searchParams.set("view",view);
-    location.replace(account.href);
-    return;
-  }
-  var salt="143a1c0bdea3d51f3507a28dd0a54328";
-  var verifier="25cb7db99e0ac47fed8f9c2c71e70c3d50e167fe49845f239f26fd09af6b7fa6";
-  var sessionKey="adrelay-site-access";
-  root.setAttribute("data-team-entry","");
-
-  function hasTeamSession(){
-    try{return sessionStorage.getItem(sessionKey)===verifier;}catch(e){return false;}
-  }
-  function returnToTeamGate(){
-    root.setAttribute("data-site-locked","");
-    const settings=document.getElementById("site-settings");
-    if(settings?.open) settings.close();
-    location.reload();
-  }
-
-  document.addEventListener("DOMContentLoaded",function(){
-    const signOut=document.getElementById("settings-team-logout");
-    const signOutError=document.getElementById("settings-team-logout-error");
-    signOut.addEventListener("click",function(){
-      try{
-        sessionStorage.removeItem("adrelay-workspace-access");
-        sessionStorage.removeItem(sessionKey);
-      }catch(e){
-        if(hasTeamSession()){
-          signOutError.hidden=false;
-          return;
-        }
-      }
-      returnToTeamGate();
-    });
-  });
-
-  // A page restored from browser history may still have the unlocked view in memory.
-  window.addEventListener("pageshow",function(event){
-    if(event.persisted&&!root.hasAttribute("data-site-locked")&&!hasTeamSession()){
-      returnToTeamGate();
-    }
-  });
-
-  if(hasTeamSession()){
-    root.removeAttribute("data-site-locked");
-    return;
-  }
-
-  document.addEventListener("DOMContentLoaded",function(){
-    var form=document.getElementById("site-access-form");
-    var input=document.getElementById("site-access-input");
-    var button=document.getElementById("site-access-submit");
-    var error=document.getElementById("site-access-error");
-    var unavailable=document.getElementById("site-access-unavailable");
-    if(!window.crypto||!window.crypto.subtle){
-      unavailable.hidden=false;
-      return;
-    }
-    button.disabled=false;
-    input.addEventListener("input",function(){
-      error.hidden=true;
-      input.removeAttribute("aria-invalid");
-    });
-    form.addEventListener("submit",async function(event){
-      event.preventDefault();
-      if(button.disabled) return;
-      var passphrase=input.value.trim();
-      if(!passphrase) return;
-      button.disabled=true;
-      try{
-        var encoded=new TextEncoder().encode(salt+":"+passphrase);
-        var hash=await window.crypto.subtle.digest("SHA-256",encoded);
-        var digest=Array.from(new Uint8Array(hash),function(byte){return byte.toString(16).padStart(2,"0");}).join("");
-        if(digest!==verifier){
-          error.hidden=false;
-          input.setAttribute("aria-invalid","true");
-          input.focus();
-          input.select();
-          return;
-        }
-        try{sessionStorage.setItem(sessionKey,verifier);}catch(e){}
-        input.value="";
-        root.removeAttribute("data-site-locked");
-        document.querySelector("header.top .brand-home")?.focus({preventScroll:true});
-        window.dispatchEvent(new Event("adrelay:site-unlocked"));
-      }catch(e){
-        unavailable.hidden=false;
-      }finally{
-        button.disabled=false;
-      }
-    });
-  });
+  const account=new URL("./account.html",location.href);
+  account.searchParams.set("v","7");
+  const lang=params.get("lang");
+  if(lang==="zh"||lang==="en") account.searchParams.set("lang",lang);
+  // Keep bookmarks for reports, tasks and individual offers through sign-in.
+  const view=location.hash.slice(1);
+  if(/^[a-z0-9_-]{1,100}$/i.test(view)) account.searchParams.set("view",view);
+  location.replace(account.href);
 })();
 </script>
 <style>
@@ -1140,8 +1041,7 @@
   }
   .settings-version>span:last-child{font-weight:650}
   .settings-account{border-top:1px solid var(--line2);padding:12px 18px}
-  .settings-account[hidden],.settings-account [hidden],
-  html:not([data-team-entry]) #settings-team,html[data-site-locked] #settings-team{display:none!important}
+  .settings-account[hidden],.settings-account [hidden]{display:none!important}
   .settings-account .settings-trigger{color:var(--accent)}
   @media screen and (min-width:960px){
     .site-settings{inset:auto auto 18px 234px;margin:0}
@@ -1186,20 +1086,6 @@
 <body>
 
 <section id="site-access">
-  <div class="site-access-card" id="legacy-site-access">
-    <p class="site-access-brand">AdRelay</p>
-    <h1 id="site-access-title"><span class="t-zh">团队访问</span><span class="t-en">Team access</span></h1>
-    <p class="site-access-hint"><span class="t-zh">输入团队口令，进入工作区。</span><span class="t-en">Enter the team passphrase to open the workspace.</span></p>
-    <form id="site-access-form">
-      <label for="site-access-input"><span class="t-zh">团队口令</span><span class="t-en">Team passphrase</span></label>
-      <input id="site-access-input" class="access-password" type="password" required autocomplete="current-password" autocapitalize="none" spellcheck="false" aria-describedby="site-access-error site-access-unavailable">
-      <p id="site-access-error" class="site-access-error" role="alert" hidden><span class="t-zh">口令不正确，请重试。</span><span class="t-en">Incorrect passphrase. Try again.</span></p>
-      <p id="site-access-unavailable" class="site-access-error" role="alert" hidden><span class="t-zh">当前浏览器无法验证口令。请通过 HTTPS 打开此页。</span><span class="t-en">This browser cannot verify the passphrase. Open the HTTPS link.</span></p>
-      <button id="site-access-submit" class="access-submit" type="submit" disabled><span class="t-zh">进入</span><span class="t-en">Enter</span></button>
-      <noscript><p class="site-access-error"><span class="t-zh">请启用 JavaScript 后重试。</span><span class="t-en">Enable JavaScript and try again.</span></p></noscript>
-    </form>
-    <a class="account-entry-link" href="./account.html"><span class="t-zh">用账号登录</span><span class="t-en">Sign in with an account</span></a>
-  </div>
   <div class="site-access-card" id="account-site-access">
     <p class="site-access-brand">AdRelay</p>
     <h2><span class="t-zh">账号登录</span><span class="t-en">Account access</span></h2>
@@ -1277,10 +1163,6 @@
     <a class="settings-trigger" id="settings-my-account" href="./account.html?v=7"><span class="t-zh">我的账号</span><span class="t-en">My account</span></a>
     <button type="button" class="settings-trigger" id="settings-logout"><span class="t-zh">退出登录</span><span class="t-en">Sign out</span></button>
     <p class="site-access-error" id="settings-logout-error" role="alert" hidden><span class="t-zh">暂时无法退出，请重试。</span><span class="t-en">Unable to sign out. Please try again.</span></p>
-  </div>
-  <div class="settings-account" id="settings-team">
-    <button type="button" class="settings-trigger" id="settings-team-logout"><span class="t-zh">退出团队访问</span><span class="t-en">Exit team access</span></button>
-    <p class="site-access-error" id="settings-team-logout-error" role="alert" hidden><span class="t-zh">暂时无法退出，请重试。</span><span class="t-en">Unable to exit team access. Please try again.</span></p>
   </div>
   <div class="settings-version">
     <span><span class="t-zh">当前版本</span><span class="t-en">Version</span></span>
@@ -1369,16 +1251,6 @@
     <span id="workspace-ads-heading"><span class="t-zh">投放广告</span><span class="t-en">Ad Launch</span></span>
     <span id="workspace-lander-heading" hidden>VSL / Lander <span class="t-zh">配置</span><span class="t-en">Setup</span></span>
   </h2>
-  <div class="site-access-card" id="workspace-access">
-    <h3><span class="t-zh">解锁工作台</span><span class="t-en">Unlock Workspace</span></h3>
-    <form id="workspace-access-form" method="post">
-      <label for="workspace-access-input"><span class="t-zh">工作台口令</span><span class="t-en">Workspace passphrase</span></label>
-      <input id="workspace-access-input" class="access-password" name="workspace-passphrase" type="password" required autocomplete="section-workspace current-password" autocapitalize="none" spellcheck="false" aria-errormessage="workspace-access-error">
-      <p id="workspace-access-error" class="site-access-error" role="alert" hidden><span class="t-zh">工作台口令不正确，请重试。</span><span class="t-en">Incorrect workspace passphrase. Try again.</span></p>
-      <p id="workspace-access-unavailable" class="site-access-error" role="alert" hidden><span class="t-zh">暂时无法验证，请刷新页面后重试。</span><span class="t-en">Verification is unavailable. Reload the page and try again.</span></p>
-      <button type="submit" class="access-submit" disabled><span class="t-zh">解锁</span><span class="t-en">Unlock</span></button>
-    </form>
-  </div>
   <div class="workspace-shell" id="workspace-content" hidden>
     <section class="workspace-panel" id="workspace-ads-panel" aria-labelledby="workspace-heading">
       <div class="workspace-subnav" id="workspace-ad-tabs" role="tablist" aria-label="投放广告资源 / Ad launch resources">
@@ -4364,8 +4236,6 @@ Tap below to watch the full breakdown. 👇</p>
     }
     window.dispatchEvent(new Event("adrelay:language"));
   }
-  var workspaceGate=document.getElementById("workspace-access");
-  var workspaceInput=document.getElementById("workspace-access-input");
   const workspaceTrigger=document.getElementById("workspace-nav-trigger");
   const workspaceMenu=document.getElementById("workspace-flyout");
   const workspaceAdsLink=document.getElementById("workspace-ads-link");
@@ -4460,9 +4330,8 @@ Tap below to watch the full breakdown. 👇</p>
     });
     window.dispatchEvent(new CustomEvent("adrelay:route",{detail:h}));
     window.scrollTo(0,0);
-    if(h==="workspace"&&!root.hasAttribute("data-site-locked")){
-      if(!workspaceGate.hidden) workspaceInput.focus({preventScroll:true});
-      else if(focusWorkspaceAfterNavigation) workspaceHeading.focus({preventScroll:true});
+    if(h==="workspace"&&focusWorkspaceAfterNavigation&&!root.hasAttribute("data-site-locked")){
+      workspaceHeading.focus({preventScroll:true});
     }
     focusWorkspaceAfterNavigation=false;
     if(rtarget){
@@ -4518,13 +4387,6 @@ Tap below to watch the full breakdown. 👇</p>
     settings.showModal();
   });
   const workspaceContent=document.getElementById("workspace-content");
-  const workspaceForm=document.getElementById("workspace-access-form");
-  const workspaceSubmit=workspaceForm.querySelector("button[type=submit]");
-  const workspaceError=document.getElementById("workspace-access-error");
-  const workspaceUnavailable=document.getElementById("workspace-access-unavailable");
-  const workspaceSessionKey="adrelay-workspace-access";
-  const workspaceSalt="05e0bd7d068c8da6ace80adec79236c9";
-  const workspaceVerifier="66d64571ab9efc5648ecb78dbdd4ef007a760c63ad1b2a8e63078e968cd90595";
 
   function createWorkspaceTabs(id){
     const list=document.getElementById(id);
@@ -4571,60 +4433,9 @@ Tap below to watch the full breakdown. 👇</p>
     positionWorkspaceMenu();
   });
 
-  function unlockWorkspace(){
-    workspaceInput.value="";
-    workspaceGate.hidden=true;
-    workspaceContent.hidden=false;
-  }
-  if(root.hasAttribute("data-account-entry")){
-    window.addEventListener("adrelay:workspace-access",function(event){
-      if(event.detail) unlockWorkspace();
-      else{
-        workspaceGate.hidden=false;
-        workspaceContent.hidden=true;
-        closeWorkspaceMenu();
-      }
-    });
-  }else{
-    try{
-      if(sessionStorage.getItem(workspaceSessionKey)===workspaceVerifier) unlockWorkspace();
-    }catch(e){}
-  }
-  if(!workspaceGate.hidden&&!root.hasAttribute("data-account-entry")){
-    const canVerify=Boolean(window.crypto&&window.crypto.subtle);
-    workspaceUnavailable.hidden=canVerify;
-    workspaceSubmit.disabled=!canVerify;
-  }
-  workspaceInput.addEventListener("input",function(){
-    workspaceError.hidden=true;
-    workspaceInput.removeAttribute("aria-invalid");
-  });
-  workspaceForm.addEventListener("submit",async function(event){
-    event.preventDefault();
-    const passphrase=workspaceInput.value.trim();
-    if(workspaceSubmit.disabled||!passphrase) return;
-    workspaceUnavailable.hidden=true;
-    workspaceSubmit.disabled=true;
-    try{
-      const bytes=new TextEncoder().encode(workspaceSalt+":"+passphrase);
-      const hash=await window.crypto.subtle.digest("SHA-256",bytes);
-      const digest=Array.from(new Uint8Array(hash),byte=>byte.toString(16).padStart(2,"0")).join("");
-      if(digest!==workspaceVerifier){
-        workspaceError.hidden=false;
-        workspaceInput.setAttribute("aria-invalid","true");
-        if(location.hash==="#workspace"||location.hash==="#workspace-lander") workspaceInput.select();
-        return;
-      }
-      try{sessionStorage.setItem(workspaceSessionKey,workspaceVerifier);}catch(e){}
-      unlockWorkspace();
-      if(location.hash==="#workspace"||location.hash==="#workspace-lander"){
-        workspaceHeading.focus({preventScroll:true});
-      }
-    }catch(e){
-      workspaceUnavailable.hidden=false;
-    }finally{
-      workspaceSubmit.disabled=false;
-    }
+  window.addEventListener("adrelay:workspace-access",function(event){
+    workspaceContent.hidden=!event.detail;
+    if(!event.detail) closeWorkspaceMenu();
   });
   window.addEventListener("hashchange",show);
   window.addEventListener("adrelay:site-unlocked",show);
@@ -5594,10 +5405,6 @@ document.addEventListener("DOMContentLoaded",function(){
       requested++;
       verifiedUser=null;
       showAccess("denied");
-      try{
-        sessionStorage.removeItem("adrelay-site-access");
-        sessionStorage.removeItem("adrelay-workspace-access");
-      }catch(error){}
       location.replace(accountUrl());
     });
 

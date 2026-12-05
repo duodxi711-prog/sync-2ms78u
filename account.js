@@ -5,7 +5,7 @@
       language: "语言", signin: "登录", signup: "注册", reset: "找回密码", recovery: "设置新密码",
       name: "姓名", email: "邮箱", password: "密码", newPassword: "新密码", confirmPassword: "确认新密码",
       passwordMismatch: "两次输入的密码不一致，请重新确认。", enroll: "提交账号资料",
-      account: "我的账号", enter: "进入 AdRelay", teamEntry: "使用团队口令进入", refresh: "刷新状态", logout: "退出登录",
+      account: "我的账号", enter: "进入 AdRelay", refresh: "刷新状态", logout: "退出登录",
       pending: "邮箱验证成功，等待管理员审核", active: "员工账号已开通", admin: "管理员账号已开通",
       disabled: "员工账号已停用",
       saved: "已保存",
@@ -25,7 +25,7 @@
       language: "Language", signin: "Sign in", signup: "Register", reset: "Reset password", recovery: "Set a new password",
       name: "Name", email: "Email", password: "Password", newPassword: "New password", confirmPassword: "Confirm new password",
       passwordMismatch: "The passwords do not match. Please check both entries.", enroll: "Submit account details",
-      account: "My account", enter: "Open AdRelay", teamEntry: "Enter with team passphrase", refresh: "Refresh status", logout: "Sign out",
+      account: "My account", enter: "Open AdRelay", refresh: "Refresh status", logout: "Sign out",
       pending: "Email verified · Awaiting admin approval", active: "Employee access is active", admin: "Administrator access is active",
       disabled: "Employee access is disabled",
       saved: "Saved",
@@ -74,11 +74,11 @@
   const client = window.supabase?.createClient("https://sovltgzuzgsijebbtyms.supabase.co", "sb_publishable_3pcN0anu9HAIL2DD0gIQSQ_N3-JOgpZ");
   const redirect = new URL(location.pathname, location.origin).href;
 
-  function workspaceUrl(access, defaultView) {
+  function workspaceUrl(defaultView) {
     const dest = new URL("./", redirect);
-    dest.searchParams.set("access", access);
+    dest.searchParams.set("access", "account");
     dest.searchParams.set("lang", lang);
-    if (access === "account") dest.searchParams.set("v", "7");
+    dest.searchParams.set("v", "7");
     dest.hash = requestedView || defaultView;
     return dest.href;
   }
@@ -103,12 +103,7 @@
     const isAdmin = active && profile.role === "admin";
     const entry = byId("enter-adrelay");
     entry.hidden = !active;
-    entry.href = workspaceUrl("account", isAdmin ? "workspace" : "daily");
-    const teamEntry = byId("team-entry");
-    if (teamEntry) {
-      teamEntry.hidden = recovery || isAdmin || waitingForEmail || checkingLink;
-      byId("team-entry-link").href = workspaceUrl("team", "");
-    }
+    entry.href = workspaceUrl(isAdmin ? "workspace" : "daily");
     byId("name-field").hidden = !["enroll", "signup"].includes(formMode);
     byId("email-field").hidden = ["enroll", "recovery"].includes(formMode);
     byId("password-field").hidden = ["enroll", "reset"].includes(formMode);
