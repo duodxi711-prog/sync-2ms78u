@@ -724,6 +724,11 @@
     display:block;padding:11px 12px;border:1px solid var(--line2);border-radius:8px;background:var(--results-surface,#f5f6f8);
     color:var(--accent);font:13px/1.75 ui-monospace,SFMono-Regular,Consolas,monospace
   }
+  .workspace-server-login-fields{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 14px;margin:0;align-items:baseline}
+  .workspace-server-login-fields dt{font-size:13px;font-weight:650;color:var(--ink2)}
+  .workspace-server-login-fields dd{min-width:0;margin:0}
+  .workspace-server-login-fields :is(code,.workspace-site-link){padding:6px 10px;overflow-wrap:anywhere}
+  #workspace-server-login-secret{width:fit-content;max-width:100%;margin-top:6px}
   .workspace-snippet summary{width:fit-content;min-height:36px;padding:6px 0;color:var(--ink2);font-size:14px;cursor:pointer}
   .workspace-snippet .workspace-resource-head{margin-bottom:3px}
   .workspace-snippet pre{max-height:420px;overflow:auto;margin:6px 0 0;border:1px solid var(--line2);border-radius:8px}
@@ -1524,6 +1529,26 @@ Tap below to watch the full breakdown. 👇</p>
           <a class="workspace-site-link" id="workspace-vturb-domain" href="https://vturb.com/" target="_blank" rel="noopener noreferrer">vturb.com</a>
         </article>
       </div>
+      <article class="workspace-resource" id="workspace-server-login" aria-labelledby="workspace-server-login-heading" hidden>
+        <div class="workspace-resource-head">
+          <h4 id="workspace-server-login-heading"><span class="t-zh">服务器登录</span><span class="t-en">Server login</span></h4>
+        </div>
+        <dl class="workspace-server-login-fields">
+          <dt><span class="t-zh">登录地址</span><span class="t-en">Sign-in URL</span></dt>
+          <dd><a class="workspace-site-link" id="workspace-server-login-url" target="_blank" rel="noopener noreferrer"></a></dd>
+          <dt><span class="t-zh">用户名</span><span class="t-en">Username</span></dt>
+          <dd><code id="workspace-server-login-user"></code></dd>
+          <dt><span class="t-zh">密码</span><span class="t-en">Password</span></dt>
+          <dd>
+            <button class="cpy" type="button" id="workspace-server-login-toggle" aria-expanded="false" aria-controls="workspace-server-login-secret">
+              <span data-server-show><span class="t-zh">显示密码</span><span class="t-en">Show password</span></span>
+              <span data-server-hide hidden><span class="t-zh">隐藏密码</span><span class="t-en">Hide password</span></span>
+            </button>
+            <code id="workspace-server-login-secret" hidden></code>
+          </dd>
+        </dl>
+        <p class="site-access-error" id="workspace-server-login-error" role="alert" hidden><span class="t-zh">暂时无法读取密码，请重试。</span><span class="t-en">Unable to read the password. Try again.</span></p>
+      </article>
       <article class="workspace-resource workspace-snippet">
         <div class="workspace-resource-head">
           <h4 id="workspace-buygoods-heading">BuyGoods <span class="t-zh">回传 JS</span><span class="t-en">Postback JS</span></h4>
@@ -5427,9 +5452,59 @@ document.addEventListener("DOMContentLoaded",function(){
       button:document.querySelector('[data-copy-target="'+code.id+'"]'),
       preview:code.closest("details")
     }));
-    let userId=null, request=0, loading=false, loaded=false;
+    const serverCard=document.getElementById("workspace-server-login");
+    const serverUrl=document.getElementById("workspace-server-login-url");
+    const serverUser=document.getElementById("workspace-server-login-user");
+    const passwordToggle=document.getElementById("workspace-server-login-toggle");
+    const passwordText=document.getElementById("workspace-server-login-secret");
+    const passwordError=document.getElementById("workspace-server-login-error");
+    const showPassword=passwordToggle.querySelector("[data-server-show]");
+    const hidePassword=passwordToggle.querySelector("[data-server-hide]");
+    let userId=null, request=0, loading=false, loaded=false, passwordRequest=0;
 
-    function showPrivateResources(row){
+    function clearPassword(){
+      passwordRequest++;
+      passwordText.textContent="";
+      passwordText.hidden=true;
+      passwordError.hidden=true;
+      passwordToggle.disabled=false;
+      passwordToggle.setAttribute("aria-expanded","false");
+      showPassword.hidden=false;
+      hidePassword.hidden=true;
+    }
+    passwordToggle.addEventListener("click",async function(){
+      if(!passwordText.hidden){clearPassword();return;}
+      const current=++passwordRequest;
+      passwordToggle.disabled=true;
+      passwordError.hidden=true;
+      try{
+        const {data,error}=await client.rpc("adrelay_read_lander_login",{reveal_password:true});
+        if(current!==passwordRequest||!userId||serverCard.hidden||location.hash!=="#workspace-lander") return;
+        if(error||!data?.password) throw new Error("Server login unavailable");
+        passwordText.textContent=data.password;
+        passwordText.hidden=false;
+        passwordToggle.setAttribute("aria-expanded","true");
+        showPassword.hidden=true;
+        hidePassword.hidden=false;
+      }catch{
+        if(current===passwordRequest) passwordError.hidden=false;
+      }finally{
+        if(current===passwordRequest) passwordToggle.disabled=false;
+      }
+    });
+
+    function showPrivateResources(row,login=null){
+      clearPassword();
+      let signInUrl;
+      try{
+        const url=new URL(login?.url);
+        if(url.protocol==="https:"&&!url.username&&!url.password&&login.username) signInUrl=url.href;
+      }catch{}
+      serverCard.hidden=!signInUrl;
+      if(signInUrl) serverUrl.href=signInUrl;
+      else serverUrl.removeAttribute("href");
+      serverUrl.textContent=signInUrl||"";
+      serverUser.textContent=signInUrl?login.username:"";
       const values=[row?.buygoods_postback_js,row?.jvzoo_postback_js];
       snippets.forEach(({code,button,preview},index)=>{
         code.textContent=values[index]||"";
@@ -5437,7 +5512,7 @@ document.addEventListener("DOMContentLoaded",function(){
         preview.open=false;
       });
       window.dispatchEvent(new CustomEvent("adrelay:private-workspace",{
-        detail:{campaigns:Boolean(row),lander:values.some(Boolean)}
+        detail:{campaigns:Boolean(row),lander:values.some(Boolean)||Boolean(signInUrl)}
       }));
       setCampaignOwner(row?userId:null);
     }
@@ -5452,11 +5527,14 @@ document.addEventListener("DOMContentLoaded",function(){
       loading=true;
       const current=request;
       try{
-        const {data,error}=await client.from("adrelay_personal_workspace")
-          .select("user_id,buygoods_postback_js,jvzoo_postback_js").eq("user_id",userId).maybeSingle();
-        if(current!==request||error) return;
-        loaded=true;
-        showPrivateResources(data);
+        const [workspace,login]=await Promise.all([
+          client.from("adrelay_personal_workspace")
+            .select("user_id,buygoods_postback_js,jvzoo_postback_js").eq("user_id",userId).maybeSingle(),
+          client.rpc("adrelay_read_lander_login",{reveal_password:false})
+        ]);
+        if(current!==request||workspace.error) return;
+        loaded=!login.error;
+        showPrivateResources(workspace.data,login.data);
       }catch(error){
         // Access and content are loaded again the next time the workspace opens.
       }finally{
@@ -5465,6 +5543,7 @@ document.addEventListener("DOMContentLoaded",function(){
     }
     window.addEventListener("adrelay:route",event=>{
       if(event.detail==="workspace") load();
+      if(location.hash!=="#workspace-lander") clearPassword();
     });
     window.addEventListener("adrelay:workspace-menu-open",load);
     window.addEventListener("pagehide",reset);
